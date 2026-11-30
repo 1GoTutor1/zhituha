@@ -469,6 +469,7 @@ const VehicleArtwork = ({ modelId, className = '' }: { modelId: string; classNam
 const ProfessionWorkCard = ({ app }: { app: any }) => {
   const [sceneBusy, setSceneBusy] = useState(false);
   const [requestPending, setRequestPending] = useState(false);
+  const [taxiRepairShopId, setTaxiRepairShopId] = useState('');
   const sceneBusyRef = useRef(false);
   const requestLock = useRef(false);
   const onSceneBusyChange = useCallback((busy: boolean) => {
@@ -493,6 +494,17 @@ const ProfessionWorkCard = ({ app }: { app: any }) => {
   const drops = PROFESSION_LOOT[profession.id] || [];
   const taxiCars = career.taxi_fleet?.cars || [];
   const availableTaxiCars = taxiCars.filter((car: any) => !car.busy && Number(car.health) > 0);
+  const taxiRepairShops = (app.allBiz || []).filter((biz: any) => biz.biz_type === 'auto_repair'
+    && String(biz.owner_id) !== String(app.pid)
+    && (app.allWorkers || []).some((worker: any) => String(worker.business_id) === String(biz.id) && worker.role === 'Механик'));
+  const selectedTaxiRepairShop = taxiRepairShops.find((shop: any) => String(shop.id) === String(taxiRepairShopId)) || taxiRepairShops[0];
+  const repairCostForTaxi = (car: any) => {
+    const model = app.vehicleState?.models?.find((item: any) => item.model_id === car.model);
+    return Number(model?.repair_price) || (car.model === 'lada' ? 3000 : 10000);
+  };
+  const selectedTaxiCarIndex = career.taxi_fleet?.selected_car_index;
+  const damagedTaxiCars = taxiCars.filter((car: any) => Number(car.health) < 100
+    && Number(car.car_index) === Number(selectedTaxiCarIndex));
   const courierDestination = profession.id === 'courier'
     ? DISTRICTS.find(district => district.id === cycle?.delivery_district)
     : null;
@@ -527,6 +539,25 @@ const ProfessionWorkCard = ({ app }: { app: any }) => {
       </select><ChevronRight size={17} />
     </div>}
     {profession.id === 'taxi' && availableTaxiCars.length === 0 && <small className="profession-taxi-hint">{taxiCars.length ? 'Все машины заняты или требуют ремонта.' : 'Попроси владельца таксопарка добавить машину в автопарк.'}</small>}
+    {profession.id === 'taxi' && damagedTaxiCars.length > 0 && <div className="profession-taxi-repair">
+      <div className="profession-taxi-repair-head"><b>Ремонт машины смены</b><small>После 0% машина блокируется. Почини её за свои ₽ в автомастерской.</small></div>
+      {taxiRepairShops.length > 0
+        ? <label className="profession-taxi-repair-shop">Мастерская
+          <select value={selectedTaxiRepairShop?.id || ''} onChange={event => setTaxiRepairShopId(event.target.value)} disabled={professionBusy}>
+            {taxiRepairShops.map((shop: any) => <option key={shop.id} value={shop.id}>{shop.business_name || 'Автомастерская'}</option>)}
+          </select>
+        </label>
+        : <p className="profession-taxi-repair-empty">Нет открытой автомастерской с механиком. Попроси владельца таксопарка восстановить машину.</p>}
+      {damagedTaxiCars.map((car: any) => {
+        const repairCost = repairCostForTaxi(car);
+        return <div className="profession-taxi-repair-row" key={car.car_index}>
+          <div><b>{car.model_name || car.model}</b><small>Состояние {car.health}% · ремонт {repairCost.toLocaleString('ru-RU')} ₽{car.busy ? ' · сейчас на смене' : ''}</small></div>
+          <button type="button" disabled={professionBusy || car.busy || !selectedTaxiRepairShop || Number(app.money) < repairCost} onClick={() => void runProfessionAction(() => app.repairTaxiDriverCar(car.car_index, selectedTaxiRepairShop.id))}>
+            {Number(app.money) < repairCost && !car.busy ? 'Не хватает ₽' : `Починить · ${repairCost.toLocaleString('ru-RU')} ₽`}
+          </button>
+        </div>;
+      })}
+    </div>}
     <ProfessionScene key={profession.id} profession={profession.id} stage={Number(cycle?.actions_done || 0)} cycleId={cycle?.id ?? (cycle ? 'active' : null)} onBusyChange={onSceneBusyChange} />
     <div className="profession-cycle-status">
       {cycle ? <>
@@ -1873,55 +1904,74 @@ export const CafeTab = ({ app }: { app: any }) => {
 
 export const JobsTab = ({ app }: { app: any }) => {
   const [boardLoading, setBoardLoading] = useState(false);
+  const [boardBusinesses, setBoardBusinesses] = useState<any[]>([]);
+  const [boardWorkers, setBoardWorkers] = useState<any[]>([]);
+  const [boardError, setBoardError] = useState('');
   useEffect(() => {
     if (!app.boardOpen) return;
     let cancelled = false;
     setBoardLoading(true);
+    setBoardError('');
+    setBoardBusinesses([]);
+    setBoardWorkers([]);
     Promise.all([
       app.supabase.from('businesses').select('id, owner_id, owner_name, biz_type, business_name, worker_id, worker_name, coffee_balance, last_collected'),
       app.supabase.from('business_workers').select('id, business_id, player_id, player_name, role, salary'),
     ]).then(([businesses, workers]: any[]) => {
       if (cancelled) return;
       if (businesses.error || workers.error) {
-        app.showMsg(businesses.error?.message || workers.error?.message || 'Не удалось обновить вакансии', true);
+        setBoardError(businesses.error?.message || workers.error?.message || 'Не удалось обновить вакансии');
         return;
       }
-      app.setAllBiz(businesses.data || []);
-      app.setAllWorkers(workers.data || []);
+      const nextBusinesses = businesses.data || [];
+      const nextWorkers = workers.data || [];
+      setBoardBusinesses(nextBusinesses);
+      setBoardWorkers(nextWorkers);
+      app.setAllBiz(nextBusinesses);
+      app.setAllWorkers(nextWorkers);
     }).catch((error: any) => {
-      if (!cancelled) app.showMsg(error?.message || 'Не удалось обновить вакансии', true);
+      if (!cancelled) setBoardError(error?.message || 'Не удалось обновить вакансии');
     }).finally(() => {
       if (!cancelled) setBoardLoading(false);
     });
     return () => { cancelled = true; };
   }, [app.boardOpen]);
+  useEffect(() => {
+    if (app.boardOpen && !boardLoading) {
+      setBoardBusinesses(app.allBiz || []);
+      setBoardWorkers(app.allWorkers || []);
+    }
+  }, [app.allBiz, app.allWorkers, app.boardOpen, boardLoading]);
 
   if (app.boardOpen) {
     const availableJobs: any[] = [];
-    app.allBiz.forEach((biz: any) => {
-      if (biz.owner_id === app.pid) return;
+    boardBusinesses.forEach((biz: any) => {
+      if (String(biz.owner_id) === String(app.pid)) return;
       const roles = BIZ_JOBS[biz.biz_type] || [];
       roles.forEach((roleInfo: any) => {
-        const hiredCount = app.allWorkers.filter((w: any) => w.business_id === biz.id && w.role === roleInfo.role).length;
+        const hiredCount = boardWorkers.filter((w: any) => String(w.business_id) === String(biz.id) && w.role === roleInfo.role).length;
         if (hiredCount < roleInfo.max) {
-          availableJobs.push({ biz, role: roleInfo.role, salary: roleInfo.salary });
+          availableJobs.push({ biz, ...roleInfo });
         }
       });
     });
 
     return (
       <div className="game-tab game-tab-jobs" style={{ maxWidth: '400px', margin: '0 auto', animation: 'fadeIn 0.3s' }}>
-        <button onClick={() => app.setBoardOpen(false)} style={{ background: 'none', border: 'none', color: '#6b5f45', marginBottom: 20, marginTop: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>← Назад</button>
+        <button className="jobs-back-button" onClick={() => app.setBoardOpen(false)}>← Назад</button>
         <h2>Вакансии</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {boardLoading && availableJobs.length === 0 && <p role="status" style={{ color: '#6b5f45' }}>Обновляем список вакансий...</p>}
-          {!boardLoading && availableJobs.length === 0 && <p style={{ color: '#6b5f45' }}>Пока нет свободных мест...</p>}
-          {availableJobs.map((job, idx) => (
-            <div key={idx} className="job-vacancy-card" style={{ backgroundColor: '#fbf4e4', padding: 15, borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid rgba(90,70,40,0.08)' }}>
-              <div style={{ textAlign: 'left' }}>
-                <div style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 6 }}>{job.role}</div>
-                <div style={{ fontSize: 12, color: '#6b5f45', marginTop: 4 }}>{job.biz.business_name} ({job.biz.owner_name})</div>
-                <div style={{ fontSize: 12, color: '#3d7ea6', marginTop: 2 }}>ЗП: {job.biz.biz_type === 'salon' ? (job.role === 'Механик' ? '3% с продажи авто' : '5% с продажи авто') : job.biz.biz_type === 'minimarket' ? '5% с продаж' : job.biz.biz_type === 'auto_repair' ? '3% с ремонта' : `${job.salary} ₽`}</div>
+          {boardLoading && <p role="status" className="jobs-board-note">Обновляем список вакансий...</p>}
+          {boardError && <p role="alert" className="jobs-board-error">{boardError}</p>}
+          {!boardLoading && !boardError && availableJobs.length === 0 && <p className="jobs-board-note">Сейчас нет свободных мест. Новые вакансии появятся после открытия бизнеса или освобождения ставки.</p>}
+          {!boardLoading && !boardError && availableJobs.map((job) => (
+            <div key={`${job.biz.id}-${job.role}`} className="job-vacancy-card">
+              <div className="job-vacancy-copy">
+                <div className="job-vacancy-title">{job.role}</div>
+                <div className="job-vacancy-business">{job.biz.business_name} · владелец {job.biz.owner_name || 'игрок'}</div>
+                <div className="job-vacancy-description"><b>Задача:</b> {job.task}</div>
+                <div className="job-vacancy-description"><b>Как работать:</b> {job.howToWork}</div>
+                <div className="job-vacancy-salary"><b>Оплата:</b> {job.salaryLabel}</div>
               </div>
               <Btn variant="secondary" onClick={() => app.hire(job.biz.id, job.role, job.salary)} disabled={app.proc || app.myJob !== null} style={{ width: 'auto', padding: '8px 14px', fontSize: 13 }}>{app.myJob ? 'Уже работаете' : 'Устроиться'}</Btn>
             </div>
@@ -1934,8 +1984,7 @@ export const JobsTab = ({ app }: { app: any }) => {
   if (app.myJob) {
     const biz = app.allBiz.find((b:any) => b.id === app.myJob.business_id);
     const isCoffee = biz?.biz_type === 'coffee';
-    const isSalon = biz?.biz_type === 'salon';
-    const salonPayPercent = app.myJob.role === 'Механик' ? 3 : 5;
+    const jobInfo = (BIZ_JOBS[biz?.biz_type] || []).find((item: any) => item.role === app.myJob.role);
     
     return (
       <div className="game-tab game-tab-jobs" style={{ maxWidth: '400px', margin: '0 auto', animation: 'fadeIn 0.3s' }}>
@@ -1945,20 +1994,19 @@ export const JobsTab = ({ app }: { app: any }) => {
             <span style={{ fontSize: 18, fontWeight: 'bold' }}>{app.myJob.role}</span>
           </div>
           <p style={{ margin: '0 0 5px 0', fontSize: 14, color: '#6b5f45' }}>Бизнес: <b style={{ color: '#2f2a1d' }}>{biz?.business_name || 'Неизвестно'}</b></p>
+          <div className="job-current-guidance">
+            <b>Что делать</b>
+            <p>{jobInfo?.task || 'Эта должность сейчас не отображается в списке вакансий.'}</p>
+            <p><b>Как работать:</b> {jobInfo?.howToWork || 'Проверь доску вакансий или уточни у владельца бизнеса.'}</p>
+            <p><b>Оплата:</b> {jobInfo?.salaryLabel || `${Number(app.myJob.salary).toLocaleString('ru-RU')} ₽`}</p>
+          </div>
           
-          {isCoffee ? (
-            <>
-              <p style={{ margin: '0 0 15px 0', fontSize: 14, color: '#6b5f45' }}>Ты получаешь <b style={{ color: '#3f9d55' }}>{app.myJob.salary}₽</b> с каждой проданной чашки.</p>
+          {isCoffee && (
               <div style={{ background: 'rgba(63,157,85,0.10)', padding: 15, borderRadius: 8, marginBottom: 15, border: '1px solid rgba(63,157,85,0.25)' }}>
                 <p style={{ margin: '0 0 5px 0', fontSize: 13, color: '#3f9d55' }}>Накопленные чаевые:</p>
                 <p style={{ margin: 0, fontSize: 24, color: '#3f9d55', fontWeight: 'bold', fontFamily: 'Russo One' }}>{app.tipBalance || 0} <Coins size={18} style={{ display: 'inline' }} /></p>
                 <Btn variant="primary" onClick={app.collectTips} disabled={app.proc || !app.tipBalance} style={{ marginTop: 10, padding: 8, fontSize: 13 }}><Wallet size={16} style={{ display: 'inline', marginRight: 5 }}/> Забрать чаевые</Btn>
               </div>
-            </>
-          ) : isSalon ? (
-            <p style={{ margin: '0 0 15px 0', fontSize: 14, color: '#6b5f45' }}>Получаешь <b style={{ color: '#3f9d55' }}>{salonPayPercent}%</b> от цены продажи автомобиля после его продажи.</p>
-          ) : (
-            <p style={{ margin: '0 0 15px 0', fontSize: 14, color: '#6b5f45' }}>Зарплата: <b style={{ color: '#3f9d55' }}>{app.myJob.salary} 💰</b></p>
           )}
           
           <div style={{ display: 'flex', gap: 10 }}>

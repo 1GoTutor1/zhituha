@@ -9,7 +9,7 @@ import {
   AVATARS,
   getStock, S, APARTMENTS_PER_BUILD, BUTTON_BATCH_SIZE,
   SMARTPHONE_BATCH_SIZE, 
-  JOB_WORK, getDayModifier
+  getDayModifier, getWorkPayForLevel
 } from './constants';
 import { Btn, Toast, BottomNav, Modal } from './components';
 import { getProfileBackground } from './profileBackgrounds';
@@ -335,7 +335,7 @@ export default function App() {
     else if (b.biz_type === 'construction') bizBonusPercent += 25;
   });
 
-  const baseWorkPay = JOB_WORK;
+  const baseWorkPay = getWorkPayForLevel(career.level || 1);
   const workPay = Math.floor(baseWorkPay * (1 + bizBonusPercent / 100));
 
   const showMsg = useCallback((msg: string, err = false, sound?: UiSound) => {
@@ -1612,6 +1612,17 @@ export default function App() {
     showMsg('Машина выбрана для смены');
   });
 
+  const repairTaxiDriverCar = (carIndex: number, shopId: string) => action(async () => {
+    const { data, error } = await supabase.rpc('taxi_driver_repair_rpc', {
+      p_player_id: pid, p_shop_id: shopId, p_car_index: carIndex,
+    });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    if (data.money != null) setMoney(Number(data.money));
+    if (data.fleet) setCareer((current: any) => ({ ...current, taxi_fleet: data.fleet }));
+    showMsg(`Машина восстановлена до 100% за ${Number(data.cost).toLocaleString('ru-RU')} ₽`);
+  });
+
   const startProfessionCycle = () => action(async () => {
     const { data, error } = await supabase.rpc('start_profession_cycle_rpc', { p_player_id: pid });
     if (error) throw error;
@@ -1784,7 +1795,21 @@ export default function App() {
     if (myJob) return showMsg("Вы уже работаете", true);
     const { data, error } = await supabase.rpc('hire_worker_rpc', { p_player_id: pid, p_player_name: nick, p_business_id: bizId, p_role: roleName, p_salary: salary });
     if (error) throw new Error(error.message);
-    if (data && data.error) throw new Error(data.error);
+    if (data && data.error) {
+      if (/business not found|бизнес не найден/i.test(String(data.error))) {
+        const [businesses, workers] = await Promise.all([
+          supabase.from('businesses').select('id, owner_id, owner_name, biz_type, business_name, worker_id, worker_name, coffee_balance, last_collected'),
+          supabase.from('business_workers').select('id, business_id, player_id, player_name, role, salary'),
+        ]);
+        if (!businesses.error && !workers.error) {
+          setAllBiz(businesses.data || []);
+          setAllWorkers(workers.data || []);
+        }
+        showMsg('Эта вакансия уже закрыта. Список обновлён.', true);
+        return;
+      }
+      throw new Error(data.error);
+    }
     const hiredWorker = data?.workers?.find((worker: any) => worker.player_id === pid);
     if (hiredWorker) setMyJob(hiredWorker);
     if (Array.isArray(data?.workers)) setAllWorkers((current) => [...current.filter((worker) => worker.business_id !== bizId), ...data.workers]);
@@ -1972,10 +1997,10 @@ export default function App() {
     maintenanceEnabled, maintenanceAdmin, maintenanceBypass, maintenanceBusy, maintenanceError, setMaintenance,
     settingsOpen, setSettingsOpen, soundEnabled, changeSoundEnabled, vibrationEnabled, changeVibrationEnabled,
     bugOpen, setBugOpen, bugText, setBugText, submitBug, resetGame, quickBuyBiz, upgradeBusinessPassive, collectBusinessPassive, businessCatalog, loadBusinessCatalog, purchaseBusinessLocation, leaseBusinessLocation, finishBusinessLease, createBusinessAuction, bidBusinessAuction, activeBizId, setActiveBizId,
-    career, selectProfession, selectTaxiCar, startProfessionCycle, stepProfessionCycle, finishProfessionCycle, claimProfessionReward, sellInventory,
+    career, selectProfession, selectTaxiCar, repairTaxiDriverCar, startProfessionCycle, stepProfessionCycle, finishProfessionCycle, claimProfessionReward, sellInventory,
     adminDeleteMarketLot, loadMarket
   }), [
-    user, tg, startParam, proc, toast, tab, nick, money, phone, hasCar, carModel, energy, currentDistrict, taxiRide, requestTaxiRide, hasHouse, houseType, refBalance, tipBalance, myRefCount, myBizs, activeBizType, chooseBizType, activeBizId, businessCatalog, loadBusinessCatalog, purchaseBusinessLocation, leaseBusinessLocation, finishBusinessLease, createBusinessAuction, bidBusinessAuction, vehicleState, refreshVehicleState, garageSetActive, homeUpgrade, buyTaxiVehicle, carOrderEnd, carTimeLeft, buildEnd, buildTimeLeft, phoneProdEnd, phoneProdTimeLeft, marketTab, businessOffers, refreshBusinessOffers, upgradeCasinoBusiness, buyBusinessProduct, restockBusinessProduct, setBusinessProductPrice, configureBusinessAutostock, transferBusinessCash, repairPersonalCarAtShop, repairTaxiCarAtShop, carHealth, players, referralLeaderboard, referralLeaderboardUnavailable, market, myJob, allWorkers, allBiz, selCafe, boardOpen, sellOpen, sellPrice, sellItemType, sellItemData, sellSource, quitOpen, refOpen, refreshProfile, avatarId, tgId, selG, inNick, brewEnd, bLeft, coffeeBonusUntil, returnBoostUntil, pid, onboardStep, tutorialWorkClicks, marketSlots, premiumBalance, premiumUntil, ownedCosmetics, profileFrame, profileBackground, donateAction, buyStars, openAdmin, workPay, bizBonusPercent, modifierOpen, isDailyOpen, dailyStreak, dailyMissions, boostEnd, promoOpen, promoInput, adminTab, role, bugOpen, bugText, showMsg, maintenanceEnabled, maintenanceAdmin, maintenanceBypass, maintenanceBusy, maintenanceError, setMaintenance, settingsOpen, setSettingsOpen, soundEnabled, changeSoundEnabled, vibrationEnabled, changeVibrationEnabled, career, selectProfession, startProfessionCycle, stepProfessionCycle, finishProfessionCycle, claimProfessionReward, sellInventory, numberCollection, phoneNumberRoll, carPlateRoll, numberSpinScreen, setNumberSpinScreen, refreshNumberCollection, spinPhoneNumber, sellPhoneNumber, activatePhoneNumber, spinCarPlate, resolveCarPlateRoll, activateCarNumber, sellCarNumber, listNumberMarketLot, openNumberCase
+    user, tg, startParam, proc, toast, tab, nick, money, phone, hasCar, carModel, energy, currentDistrict, taxiRide, requestTaxiRide, hasHouse, houseType, refBalance, tipBalance, myRefCount, myBizs, activeBizType, chooseBizType, activeBizId, businessCatalog, loadBusinessCatalog, purchaseBusinessLocation, leaseBusinessLocation, finishBusinessLease, createBusinessAuction, bidBusinessAuction, vehicleState, refreshVehicleState, garageSetActive, homeUpgrade, buyTaxiVehicle, carOrderEnd, carTimeLeft, buildEnd, buildTimeLeft, phoneProdEnd, phoneProdTimeLeft, marketTab, businessOffers, refreshBusinessOffers, upgradeCasinoBusiness, buyBusinessProduct, restockBusinessProduct, setBusinessProductPrice, configureBusinessAutostock, transferBusinessCash, repairPersonalCarAtShop, repairTaxiCarAtShop, carHealth, players, referralLeaderboard, referralLeaderboardUnavailable, market, myJob, allWorkers, allBiz, selCafe, boardOpen, sellOpen, sellPrice, sellItemType, sellItemData, sellSource, quitOpen, refOpen, refreshProfile, avatarId, tgId, selG, inNick, brewEnd, bLeft, coffeeBonusUntil, returnBoostUntil, pid, onboardStep, tutorialWorkClicks, marketSlots, premiumBalance, premiumUntil, ownedCosmetics, profileFrame, profileBackground, donateAction, buyStars, openAdmin, workPay, bizBonusPercent, modifierOpen, isDailyOpen, dailyStreak, dailyMissions, boostEnd, promoOpen, promoInput, adminTab, role, bugOpen, bugText, showMsg, maintenanceEnabled, maintenanceAdmin, maintenanceBypass, maintenanceBusy, maintenanceError, setMaintenance, settingsOpen, setSettingsOpen, soundEnabled, changeSoundEnabled, vibrationEnabled, changeVibrationEnabled, career, selectProfession, repairTaxiDriverCar, startProfessionCycle, stepProfessionCycle, finishProfessionCycle, claimProfessionReward, sellInventory, numberCollection, phoneNumberRoll, carPlateRoll, numberSpinScreen, setNumberSpinScreen, refreshNumberCollection, spinPhoneNumber, sellPhoneNumber, activatePhoneNumber, spinCarPlate, resolveCarPlateRoll, activateCarNumber, sellCarNumber, listNumberMarketLot, openNumberCase
   ]);
 
   const activeBiz = myBizs.find(b => b.id === activeBizId) || myBizs.find(b => b.biz_type === activeBizType);

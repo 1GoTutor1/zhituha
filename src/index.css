@@ -233,6 +233,17 @@ body[data-ui-theme="dark"] .maintenance-testing-banner { background: rgba(34, 39
 .profession-select-wrap { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid rgba(88, 92, 75, .18); border-radius: 10px; background: rgba(255, 255, 255, .42); }
 .profession-select-wrap select { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #2f2a1d; font: 700 13px 'Rubik', sans-serif; appearance: none; }
 .profession-taxi-hint { display: block; margin: -5px 2px 10px; color: var(--text-muted, #8a7d5f); font-size: 11px; line-height: 1.35; text-align: left; }
+.profession-taxi-repair { display: grid; gap: 9px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--surface-line); border-radius: 13px; background: var(--surface-soft); text-align: left; }
+.profession-taxi-repair-head { display: grid; gap: 3px; }
+.profession-taxi-repair-head b { color: var(--text-main); font-size: 13px; }
+.profession-taxi-repair-head small,.profession-taxi-repair-empty { margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+.profession-taxi-repair-shop { display: grid; gap: 5px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
+.profession-taxi-repair-shop select { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--surface-line); border-radius: 9px; background: var(--surface-card); color: var(--text-main); font: inherit; }
+.profession-taxi-repair-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding-top: 8px; border-top: 1px solid var(--surface-line); }
+.profession-taxi-repair-row > div { min-width: 0; display: grid; gap: 3px; color: var(--text-main); font-size: 12px; }
+.profession-taxi-repair-row small { color: var(--text-muted); font-size: 11px; line-height: 1.35; }
+.profession-taxi-repair-row button { flex: 0 0 auto; min-height: 36px; padding: 7px 10px; border: 1px solid rgba(91,158,196,.35); border-radius: 9px; background: rgba(61,126,166,.18); color: var(--text-main); font: inherit; font-size: 11px; font-weight: 800; }
+.profession-taxi-repair-row button:disabled { opacity: .5; }
 .profession-scene { position: relative; display: grid; place-items: center; height: 142px; margin: 12px 0; overflow: hidden; border-radius: 14px; color: #60786e; background: linear-gradient(180deg, #dce7db, #eef0dc 68%, #d6d8bc); }
 .profession-scene::after { position: absolute; right: -20px; bottom: -54px; left: -20px; height: 90px; border-radius: 50% 50% 0 0; background: rgba(123, 145, 102, .2); content: ''; }
 .profession-scene-sun { position: absolute; top: 15px; right: 24px; width: 25px; height: 25px; border-radius: 50%; background: rgba(242, 182, 50, .65); }
@@ -924,9 +935,21 @@ body[data-ui-theme="dark"] .game-content-backplate {
 body[data-ui-theme="dark"] .market-rank-row.has-profile-bg { background: transparent !important; }
 body[data-ui-theme="dark"] .market-rank-row.has-profile-bg::before { --rank-bg-overlay: rgba(24,28,26,.42); }
 .market-rank-row:active { transform: scale(.99); }
-.job-vacancy-card { min-height: 90px; gap: 12px; padding: 14px !important; }
+.job-vacancy-card { min-height: 90px; gap: 12px; padding: 14px !important; align-items: flex-start !important; }
 .job-vacancy-card > div:first-child { min-width: 0; flex: 1; }
 .job-vacancy-card > button { flex: 0 0 auto; min-width: 106px; }
+.job-vacancy-copy { display: grid; gap: 5px; text-align: left; color: var(--text-main); }
+.job-vacancy-title { font-size: 15px; font-weight: 800; }
+.job-vacancy-business,.job-vacancy-description { color: var(--text-muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.job-vacancy-business { margin-bottom: 2px; }
+.job-vacancy-description b { color: var(--text-main); }
+.job-vacancy-salary { color: #8fc9f0; font-size: 12px; line-height: 1.4; }
+.jobs-back-button { display: flex; align-items: center; gap: 5px; margin: 10px 0 16px; padding: 7px 0; border: 0; background: transparent; color: var(--text-muted); font: inherit; cursor: pointer; }
+.jobs-board-note,.jobs-board-error { margin: 6px 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+.jobs-board-error { color: #fca5a5; }
+.job-current-guidance { margin: 12px 0 15px; padding: 11px 12px; border: 1px solid var(--surface-line); border-radius: 12px; background: var(--surface-soft); color: var(--text-main); text-align: left; font-size: 13px; }
+.job-current-guidance p { margin: 5px 0 0; color: var(--text-muted); line-height: 1.45; }
+.job-current-guidance p b { color: var(--text-main); }
 .job-current-card { padding: 18px !important; }
 .profile-hero-card {
   border: 1px solid var(--surface-line) !important; border-radius: 22px !important;

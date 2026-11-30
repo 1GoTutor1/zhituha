@@ -2,6 +2,7 @@ export const BOT_USERNAME = "zhituha_bot";
 export const CHANNEL_LINK = "https://t.me/zhituha_news";
 export const PHONE_PRICE = 2000, COFFEE_CUP_PRICE = 500;
 export const JOB_WORK = 150; 
+export const getWorkPayForLevel = (level: number) => JOB_WORK + Math.max(0, Math.floor(Number(level) || 1) - 1) * 10;
 export const ADMIN_CODE = "admin2026", BREW_TIME = 15000, POLL = 900000;
 
 export const LADA_PRICE = 35000, LADA_TIME = 900000; // Ока, 15 минут
@@ -150,17 +151,33 @@ export const getDayModifier = () => {
 //        Без прораба: время x3 + 5000₽/час из кассы.
 // TAXI: Водитель 10% от кассы (макс 5, без них доход 0), Механик 5% (макс 1;
 //        без него износ 50%/час вместо 8%/час).
-export const BIZ_JOBS: Record<string, { role: string, salary: number, max: number }[]> = {
+export const BIZ_JOBS: Record<string, { role: string, salary: number, max: number, salaryLabel: string, task: string, howToWork: string }[]> = {
   coffee: [
-    { role: 'Бариста', salary: 60, max: 1 },
-    { role: 'Помощник бариста', salary: 30, max: 1 }
+    { role: 'Бариста', salary: 60, max: 1, salaryLabel: '60 ₽ за проданную чашку', task: 'Готовит напитки для кофейни.', howToWork: 'Владелец продаёт чашки — оплата приходит автоматически.' },
+    { role: 'Помощник бариста', salary: 30, max: 1, salaryLabel: '30 ₽ за проданную чашку', task: 'Помогает обслуживать заказы кофейни.', howToWork: 'Работа идёт вместе с продажами владельца; отдельную кнопку нажимать не нужно.' }
   ],
-  salon: [{ role: 'Механик', salary: 3, max: 2 }, { role: 'Продавец', salary: 5, max: 1 }],
-  phone_factory: [{ role: 'Сборщик', salary: 10000, max: 2 }, { role: 'Инженер', salary: 15000, max: 1 }],
-  minimarket: [{ role: 'Кассир', salary: 5, max: 1 }],
-  auto_repair: [{ role: 'Механик', salary: 3, max: 1 }],
-  taxi: [{ role: 'Водитель', salary: 10, max: 5 }, { role: 'Механик', salary: 5, max: 1 }], // % от кассы
-  construction: [{ role: 'Строитель', salary: 10000, max: 3 }, { role: 'Прораб', salary: 20000, max: 1 }]
+  salon: [
+    { role: 'Механик', salary: 3, max: 2, salaryLabel: '3% с продажи автомобиля', task: 'Обслуживает машины и нужен, чтобы владелец запускал заказы.', howToWork: 'Владелец заказывает партию и продаёт автомобили; доля начисляется с продажи.' },
+    { role: 'Продавец', salary: 5, max: 1, salaryLabel: '5% с продажи автомобиля', task: 'Помогает автосалону продавать машины.', howToWork: 'Оплата начисляется после продажи автомобиля владельцем.' }
+  ],
+  phone_factory: [
+    { role: 'Сборщик', salary: 10000, max: 2, salaryLabel: '10 000 ₽ за производственную партию', task: 'Собирает продукцию телефонного цеха.', howToWork: 'Владелец запускает производство; выплата начисляется за выполненную партию.' },
+    { role: 'Инженер', salary: 15000, max: 1, salaryLabel: '15 000 ₽ за производственную партию', task: 'Настраивает станок и помогает ускорить выпуск.', howToWork: 'Владелец запускает производство; выплата начисляется за выполненную партию.' }
+  ],
+  minimarket: [
+    { role: 'Кассир', salary: 5, max: 1, salaryLabel: '5% с продаж магазина', task: 'Работает на кассе минимаркета.', howToWork: 'Владелец пополняет и продаёт товары; твоя доля приходит с продаж.' }
+  ],
+  auto_repair: [
+    { role: 'Механик', salary: 3, max: 1, salaryLabel: '3% с оплаченного ремонта', task: 'Чинит машины в автомастерской.', howToWork: 'Клиент оплачивает ремонт — комиссия начисляется автоматически.' }
+  ],
+  taxi: [
+    { role: 'Водитель', salary: 10, max: 5, salaryLabel: '10% с дохода таксопарка', task: 'Перевозит пассажиров на машине таксопарка.', howToWork: 'Выбери профессию «Таксист», назначь свободную исправную машину и выполняй смены.' },
+    { role: 'Механик', salary: 5, max: 1, salaryLabel: '5% с дохода таксопарка', task: 'Поддерживает машины таксопарка в рабочем состоянии.', howToWork: 'Владелец собирает доход таксопарка; доля начисляется автоматически.' }
+  ],
+  construction: [
+    { role: 'Строитель', salary: 10000, max: 3, salaryLabel: '10 000 ₽ за завершённую стройку', task: 'Строит 10 квартир в заказе стройтреста.', howToWork: 'Владелец запускает стройку; оплата приходит после завершения всей партии из 10 квартир.' },
+    { role: 'Прораб', salary: 20000, max: 1, salaryLabel: '20 000 ₽ за завершённую стройку', task: 'Организует стройку и помогает избежать простоя.', howToWork: 'Владелец запускает стройку; оплата приходит после завершения всей партии из 10 квартир.' }
+  ]
 };
 
 // Время в пути машин на таможне при заказе партии (без штрафа за отсутствие ролей)

@@ -15,7 +15,7 @@ const CLIENT_RPCS = new Set([
   'get_casino_round_rpc', 'place_bet_rpc', 'casino_slots_spin_rpc', 'casino_slots_history_rpc',
   'profession_state_rpc', 'select_profession_rpc', 'start_profession_cycle_rpc',
   'profession_step_rpc', 'finish_profession_cycle_rpc', 'claim_profession_reward_rpc',
-  'sell_inventory_rpc', 'taxi_fleet_rpc', 'select_taxi_car_rpc',
+  'sell_inventory_rpc', 'taxi_fleet_rpc', 'select_taxi_car_rpc', 'taxi_driver_repair_rpc',
   'business_catalog_rpc', 'purchase_business_location_rpc', 'start_business_lease_rpc', 'finish_business_lease_rpc', 'sell_business_to_state_rpc',
   'create_business_auction_rpc', 'bid_business_auction_rpc',
   'business_shop_state_rpc', 'business_cash_transfer_rpc', 'business_shop_restock_rpc', 'business_shop_set_price_rpc', 'business_shop_buy_rpc',
@@ -232,11 +232,14 @@ export default async function handler(req, res) {
           && ['PGRST202', '42883', '42P01', '42703'].includes(error.code)) {
         return res.status(400).json({ error: 'Районы ещё не установлены в Supabase. Выполни sql/DISTRICTS_ENERGY_MIGRATION.sql после миграций бизнеса.' });
       }
-      if (['profession_state_rpc', 'select_profession_rpc', 'start_profession_cycle_rpc', 'profession_step_rpc', 'finish_profession_cycle_rpc', 'claim_profession_reward_rpc', 'sell_inventory_rpc', 'taxi_fleet_rpc', 'select_taxi_car_rpc'].includes(name)
+      if (name === 'taxi_driver_repair_rpc' && ['PGRST202', '42883', '42P01', '42703'].includes(error.code)) {
+        return res.status(400).json({ error: '\u0420\u0435\u043c\u043e\u043d\u0442 \u0441\u043c\u0435\u043d\u043d\u043e\u0439 \u043c\u0430\u0448\u0438\u043d\u044b \u0435\u0449\u0451 \u043d\u0435 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d \u0432 Supabase. \u041f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u0435 \u043c\u0438\u0433\u0440\u0430\u0446\u0438\u044e 20261130152129_work_progression_and_taxi_driver_repair.sql.' });
+      }
+      if (['profession_state_rpc', 'select_profession_rpc', 'start_profession_cycle_rpc', 'profession_step_rpc', 'finish_profession_cycle_rpc', 'claim_profession_reward_rpc', 'sell_inventory_rpc', 'taxi_fleet_rpc', 'select_taxi_car_rpc', 'taxi_driver_repair_rpc'].includes(name)
           && ['PGRST202', '42883', '42P01'].includes(error.code)) {
         return res.status(400).json({ error: 'Обновление профессий ещё не установлено в Supabase. Проверьте миграцию sql/PROFESSIONS_INVENTORY_MIGRATION.sql.' });
       }
-      if (['profession_state_rpc', 'select_profession_rpc', 'start_profession_cycle_rpc', 'profession_step_rpc', 'finish_profession_cycle_rpc', 'claim_profession_reward_rpc', 'sell_inventory_rpc', 'taxi_fleet_rpc', 'select_taxi_car_rpc'].includes(name)) {
+      if (['profession_state_rpc', 'select_profession_rpc', 'start_profession_cycle_rpc', 'profession_step_rpc', 'finish_profession_cycle_rpc', 'claim_profession_reward_rpc', 'sell_inventory_rpc', 'taxi_fleet_rpc', 'select_taxi_car_rpc', 'taxi_driver_repair_rpc'].includes(name)) {
         const detail = String(error.message || '').replace(/[\r\n]+/g, ' ').slice(0, 180);
         return res.status(400).json({ error: `Ошибка профессии (${error.code || 'без кода'}): ${detail || 'не удалось выполнить действие'}` });
       }
