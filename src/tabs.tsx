@@ -1105,7 +1105,15 @@ export const BusinessTab = ({ app, activeBiz, currentStock }: any) => {
   return (
     <div className="business-page" style={{ maxWidth: '400px', margin: '0 auto', animation: 'fadeIn 0.3s' }}>
       <button onClick={() => app.setTab('home')} style={{ background: 'none', border: 'none', color: '#6b5f45', marginBottom: 20, marginTop: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>← Назад</button><h2>Бизнесы</h2>
-      <p style={{ margin: '-8px 0 14px', padding: '9px 11px', borderRadius: 10, background: 'rgba(61,126,166,.08)', color: '#6b5f45', fontSize: 12, lineHeight: 1.4 }}>Налог на доход бизнеса — 13% с обычных и пассивных начислений. Пополнение кассы своими деньгами налогом не облагается.</p>
+      <p style={{ margin: '-8px 0 14px', padding: '9px 11px', borderRadius: 10, background: 'rgba(61,126,166,.08)', color: 'var(--text-muted)', fontSize: 12, lineHeight: 1.4 }}>Налог на доход бизнеса — 13% с обычных и пассивных начислений. Пополнение кассы своими деньгами налогом не облагается.</p>
+      <details style={{ ...S.card, padding: 11, marginBottom: 12 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 13 }}>Откуда приходит прибыль?</summary>
+        <div style={{ color: 'var(--text-muted)', fontSize: 12, lineHeight: 1.45 }}>
+          <p>Покупки клиентов, продажи товара и завершённые заказы дают выручку бизнесу. Она отображается в кассе бизнеса отдельно от твоего личного баланса.</p>
+          <p>Смотри «Историю продаж», чтобы увидеть источник начислений. Для пассивного дохода открой его блок в управлении и проверь требования к сотрудникам и оборудованию.</p>
+          <p style={{ marginBottom: 0 }}>Пополнение кассы — это твои деньги, а не прибыль. Из кассы оплачиваются расходы бизнеса; налог 13% удерживается с доходных начислений.</p>
+        </div>
+      </details>
       {activeBiz && activeBusinessArt && <section className="business-scene-banner" aria-label={`${getBizName(activeBiz.biz_type)} в вечернем городе`} style={{ '--business-scene-image': `url('${activeBusinessArt}')` } as React.CSSProperties}><div><span>СВОЁ ДЕЛО В ГОРОДЕ</span><b>{activeBiz.business_name}</b></div></section>}
 
       <div role="tablist" aria-label="Разделы бизнеса" style={{ display: 'flex', gap: 6, padding: 5, marginBottom: 18, borderRadius: 10, background: 'rgba(90,70,40,.08)' }}>
@@ -1983,8 +1991,9 @@ export const JobsTab = ({ app }: { app: any }) => {
 
   if (app.myJob) {
     const biz = app.allBiz.find((b:any) => b.id === app.myJob.business_id);
-    const isCoffee = biz?.biz_type === 'coffee';
-    const jobInfo = (BIZ_JOBS[biz?.biz_type] || []).find((item: any) => item.role === app.myJob.role);
+    const isCoffee = biz?.biz_type === 'coffee' || app.myJob.role === 'Бариста';
+    const jobInfo = (BIZ_JOBS[biz?.biz_type] || []).find((item: any) => item.role === app.myJob.role)
+      || Object.values(BIZ_JOBS).flat().find((item: any) => item.role === app.myJob.role);
     
     return (
       <div className="game-tab game-tab-jobs" style={{ maxWidth: '400px', margin: '0 auto', animation: 'fadeIn 0.3s' }}>
@@ -1993,11 +2002,11 @@ export const JobsTab = ({ app }: { app: any }) => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 15 }}>
             <span style={{ fontSize: 18, fontWeight: 'bold' }}>{app.myJob.role}</span>
           </div>
-          <p style={{ margin: '0 0 5px 0', fontSize: 14, color: '#6b5f45' }}>Бизнес: <b style={{ color: '#2f2a1d' }}>{biz?.business_name || 'Неизвестно'}</b></p>
+          <p style={{ margin: '0 0 5px 0', fontSize: 14, color: '#6b5f45' }}>Бизнес: <b style={{ color: '#2f2a1d' }}>{biz?.business_name || 'Загружаем данные работодателя'}</b></p>
           <div className="job-current-guidance">
             <b>Что делать</b>
-            <p>{jobInfo?.task || 'Эта должность сейчас не отображается в списке вакансий.'}</p>
-            <p><b>Как работать:</b> {jobInfo?.howToWork || 'Проверь доску вакансий или уточни у владельца бизнеса.'}</p>
+            <p>{jobInfo?.task || 'Уточни у владельца, какие задачи сейчас доступны на этой должности.'}</p>
+            <p><b>Как работать:</b> {jobInfo?.howToWork || 'Уточни у владельца порядок работы и момент выплаты.'}</p>
             <p><b>Оплата:</b> {jobInfo?.salaryLabel || `${Number(app.myJob.salary).toLocaleString('ru-RU')} ₽`}</p>
           </div>
           
@@ -2448,6 +2457,20 @@ export const InventoryTab = ({ app }: { app: any }) => {
   };
   return <div style={{ maxWidth: 440, margin: '0 auto', animation: 'fadeIn 0.3s' }}>
     <h2>Инвентарь</h2>
+    {app.hasHouse && <section style={{ ...S.card, display: 'grid', gap: 10, textAlign: 'left', padding: 13 }}>
+      <div className="garage-heading"><div><b>Твоё жильё · {homeLabels[app.houseType] || 'Жильё'}</b><small>Дом открывается здесь, в разделе «Инвентарь».</small></div><Building size={23} /></div>
+      <small>Жильё увеличивает вместимость гаража: квартира — 2 места, дом — 4, пентхаус — 6.</small>
+      {homeUpgrade && <Btn variant="secondary" disabled={app.proc || !garage || app.money < homeUpgrade.cost} onClick={() => app.homeUpgrade(homeUpgrade.type)}>
+        Улучшить до «{homeUpgrade.label}» · {homeUpgrade.cost.toLocaleString('ru-RU')} ₽
+      </Btn>}
+      {app.houseType === 'penthouse' && <small>Это максимальный уровень жилья.</small>}
+      <Btn variant="purple" disabled={app.proc || !garage || garageUsed > 1} onClick={() => {
+        app.setSellItemType('house'); app.setSellItemData(app.houseType);
+        app.setSellPrice(String(DEFAULT_SELL_APARTMENT + (app.houseType === 'house' ? 450000 : app.houseType === 'penthouse' ? 2950000 : 0)));
+        app.setSellSource('personal'); app.setSellOpen(true);
+      }}>Выставить жильё на рынок</Btn>
+      {garage && garageUsed > 1 && <small>Для продажи жилья оставь не больше одной машины, включая выставленные на рынок.</small>}
+    </section>}
     <div className="inventory-capacity-card"><Backpack size={19} /><div><b>Материалы и находки</b><span>{Number(app.career?.inventory_slots || 0)} / 200 слотов</span></div><div className="inventory-capacity-track"><i style={{ width: `${Math.min(100, Number(app.career?.inventory_slots || 0) / 2)}%` }} /></div></div>
     {sorted.length ? <div className="inventory-stack-grid">{sorted.map(item => {
       const rarity = PROFESSION_RARITIES[item.rarity as keyof typeof PROFESSION_RARITIES] || PROFESSION_RARITIES.common;
@@ -2475,19 +2498,6 @@ export const InventoryTab = ({ app }: { app: any }) => {
         <Btn variant="purple" onClick={listActiveCar} disabled={app.proc}>Выставить активную машину на рынок</Btn>
       </div>}
     </section>
-    {app.hasHouse && <section style={{ ...S.card, display: 'grid', gap: 12, textAlign: 'left' }}>
-      <div className="garage-heading"><div><b>{homeLabels[app.houseType] || 'Жильё'}</b><small>Квартира — 2 места, дом — 4, пентхаус — 6.</small></div><Building size={26} /></div>
-      {homeUpgrade && <Btn variant="secondary" disabled={app.proc || !garage || app.money < homeUpgrade.cost} onClick={() => app.homeUpgrade(homeUpgrade.type)}>
-        {homeUpgrade.label} · {homeUpgrade.cost.toLocaleString('ru-RU')} ₽ · {homeUpgrade.slots} мест
-      </Btn>}
-      {app.houseType === 'penthouse' && <small>Максимальный уровень жилья · 6 мест</small>}
-      <Btn variant="purple" disabled={app.proc || !garage || garageUsed > 1} onClick={() => {
-        app.setSellItemType('house'); app.setSellItemData(app.houseType);
-        app.setSellPrice(String(DEFAULT_SELL_APARTMENT + (app.houseType === 'house' ? 450000 : app.houseType === 'penthouse' ? 2950000 : 0)));
-        app.setSellSource('personal'); app.setSellOpen(true);
-      }}>Выставить жильё на рынок</Btn>
-      {garage && garageUsed > 1 && <small>Для продажи жилья оставь не больше одной машины, включая выставленные на рынок.</small>}
-    </section>}
     <Modal open={!!numberToList} onClose={closeNumberListing} contentStyle={{ maxWidth: 360 }}>
       {numberToList && <div style={{ display: 'grid', gap: 12, textAlign: 'left' }}>
         <h3 style={{ margin: 0 }}>{'\u0412\u044b\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043d\u043e\u043c\u0435\u0440 \u043d\u0430 \u0440\u044b\u043d\u043e\u043a'}</h3>

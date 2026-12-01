@@ -49,6 +49,7 @@ export function MiningTab({ app }: { app: MiningApp }) {
   const [slotQuantity, setSlotQuantity] = useState('1');
   const [error, setError] = useState('');
   const [section, setSection] = useState<'rigs' | 'shop' | 'coin'>('rigs');
+  const [visibleRigCount, setVisibleRigCount] = useState(20);
 
   const refresh = useCallback(async () => {
     if (!app.pid) {
@@ -113,6 +114,7 @@ export function MiningTab({ app }: { app: MiningApp }) {
   const invoke = (action: string, extra: Record<string, unknown> = {}) => void run('mining_action_rpc', { p_action: action, ...extra });
   const components = state?.components || {};
   const rigs = state?.rigs || [];
+  const visibleRigs = rigs.slice(0, visibleRigCount);
   const inventoryRigs = rigs.filter(rig => !rig.installed);
   const canInstallAny = inventoryRigs.some(rig => {
     if (rig.rig_type === 'gpu_farm' && Number(rig.gpu_count) < 1) return false;
@@ -169,7 +171,7 @@ export function MiningTab({ app }: { app: MiningApp }) {
       {inventoryRigs.length > 0 && <div className="mining-bulk-install"><div><b>В инвентаре: {inventoryRigs.length} майнеров</b><small>Установка запускает добычу; учитываются свободные места и запас на электричество.</small></div><Btn disabled={busy || !canInstallAny} onClick={() => void run('mining_install_all_rigs_rpc', {})}><Play size={17} /> Установить и запустить подходящие</Btn></div>}
       <div className="mining-rig-list">
         {rigs.length === 0 && <p className="mining-empty">Установок пока нет. Собери ферму или купи готовый майнер.</p>}
-        {rigs.map(rig => <article className="mining-rig" key={rig.id}>
+        {visibleRigs.map(rig => <article className="mining-rig" key={rig.id}>
           <div className="mining-rig-top"><div><b>{rigTitle(rig.rig_type)}</b><small>{coin(rig.coin_per_day)} MC/день · электричество {money(rig.power_cost_per_day)}/день</small></div><span className={rig.is_running ? 'mining-status is-running' : 'mining-status'}>{rig.is_running ? 'Работает' : rig.installed ? 'Остановлен' : 'В инвентаре'}</span></div>
           {rig.rig_type === 'gpu_farm' && <div className="mining-gpu-slots" aria-label={`Видеокарты: ${rig.gpu_count} из 4`}>{[0, 1, 2, 3].map(slot => <div className={slot < Number(rig.gpu_count) ? 'filled' : ''} key={slot}><Cpu size={18} /><small>{slot < Number(rig.gpu_count) ? 'GPU' : 'Слот'}</small></div>)}</div>}
           {rig.rig_type === 'gpu_farm' && Number(rig.gpu_count) < 1 && <p className="mining-incomplete-rig">Ферма пока не добывает: добавь видеокарту из инвентаря, затем запусти установку.</p>}
@@ -181,6 +183,8 @@ export function MiningTab({ app }: { app: MiningApp }) {
           </div>
         </article>)}
       </div>
+      {rigs.length > visibleRigCount && <button type="button" className="mining-show-more" onClick={() => setVisibleRigCount(count => Math.min(rigs.length, count + 20))}>Показать ещё {Math.min(20, rigs.length - visibleRigCount)} · {visibleRigCount} из {rigs.length}</button>}
+      {visibleRigCount > 20 && <button type="button" className="mining-show-more" onClick={() => setVisibleRigCount(20)}>Свернуть список</button>}
     </div>}
 
     {section === 'shop' && <div className="mining-card">

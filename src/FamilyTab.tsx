@@ -182,15 +182,15 @@ export const FamilyTab = ({ app }: { app: any }) => {
       </section>
 
       <section className="family-card family-exit-card">
-        <p>Если уйдёшь или тебя исключат, твои очки снимутся с текущей семьи. Повторно вступить в другую можно через 7 дней.</p>
-        <Btn variant="danger" disabled={busy} onClick={() => { if (window.confirm('Покинуть семью? Твои очки снимутся с её результата, а переход будет закрыт на 7 дней.')) void run('family_leave_rpc', {}, 'Ты покинул семью'); }}>Покинуть семью</Btn>
+        <p>Если уйдёшь, твои очки снимутся с результата семьи. Вступить или создать другую семью можно будет через 24 часа.</p>
+        <Btn variant="danger" disabled={busy} onClick={() => { if (window.confirm('Покинуть семью? Твои очки снимутся с её результата. Вступить или создать другую семью можно будет через 24 часа.')) void run('family_leave_rpc', {}, 'Ты покинул семью'); }}>Покинуть семью</Btn>
       </section>
     </> : <>
       {(state?.invitations || []).length > 0 && <section className="family-card"><h3>Приглашения</h3>{state.invitations.map((invitation: any) => <div className="family-invite-row" key={invitation.id}><b>[{invitation.family_tag}] {invitation.family_name}</b><div><button disabled={busy} onClick={() => void run('family_respond_rpc', { p_request_id: invitation.id, p_accept: true }, 'Ты вступил в семью')}>Вступить</button><button disabled={busy} onClick={() => void run('family_respond_rpc', { p_request_id: invitation.id, p_accept: false }, 'Приглашение отклонено')}>Отклонить</button></div></div>)}</section>}
-      {(state?.applications || []).length > 0 && <section className="family-card"><h3>Мои заявки</h3>{state.applications.map((application: any) => <div className="family-member-row" key={application.id}><div><b>[{application.family_tag}] {application.family_name}</b><small>Ожидает ответа до {dateTime(application.expires_at)}</small></div><span>На рассмотрении</span></div>)}</section>}
+      {(state?.applications || []).length > 0 && <section className="family-card"><h3>Мои заявки</h3>{state.applications.map((application: any) => <div className="family-member-row family-application-row" key={application.id}><div><b>[{application.family_tag}] {application.family_name}</b><small>Заявка действует до {dateTime(application.expires_at)}</small></div><button type="button" disabled={busy} onClick={() => void run('family_cancel_application_rpc', { p_request_id: application.id }, 'Заявка отменена')}>Отменить</button></div>)}</section>}
       <section className="family-card">
         <h3><Users size={18} /> Создать семью</h3>
-        <p>От 5 уровня · взнос 50 000 ₽ · максимум 10 игроков с лидером и заместителем.</p>
+        <p>От 5 уровня · взнос 50 000 ₽ · максимум 10 игроков с лидером и заместителем. Создать свою семью можно и с активной заявкой — она отменится автоматически.</p>
         {!canCreate && <small>Создание откроется на 5 уровне. Сейчас: {state?.player_level || 1}.</small>}
         {state?.switch_until && new Date(state.switch_until).getTime() > Date.now() && <small>Сменить семью можно после {dateTime(state.switch_until)}.</small>}
         <input className="family-text-input" value={familyName} onChange={event => setFamilyName(event.target.value)} placeholder="Название, 3–24 символа" maxLength={24} />
@@ -199,6 +199,7 @@ export const FamilyTab = ({ app }: { app: any }) => {
       </section>
       <section className="family-card">
         <h3><UserPlus size={18} /> Найти семью</h3>
+        <p>Заявка действует 7 дней. Подай заявку в другую семью — предыдущая отменится, или отмени её кнопкой в списке выше. После выхода из семьи вступить в новую можно через 24 часа.</p>
       {(state?.families || []).map((item: any) => <div className="family-catalog-row" key={item.id}>
           <div><b>[{item.tag}] {item.name}</b><small>{item.member_count}/10 игроков · {fmt(item.score)} очков · лидер {item.leader_name || '—'}</small><button className="family-action-link" onClick={() => void openPublicFamily(item.id)}>{publicLoading ? 'Загружаем…' : 'Состав семьи'}</button></div>
           <button disabled={busy || item.member_count >= 10 || Boolean(state?.switch_until && new Date(state.switch_until).getTime() > Date.now()) || (state?.applications || []).some((application: any) => application.family_id === item.id)} onClick={() => void run('family_apply_rpc', { p_family_id: item.id }, 'Заявка отправлена на 7 дней')}>{(state?.applications || []).some((application: any) => application.family_id === item.id) ? 'Заявка отправлена' : 'Подать заявку'}</button>

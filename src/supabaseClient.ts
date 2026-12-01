@@ -23,7 +23,7 @@ const IDEMPOTENT_RPCS = new Set([
   'season_pass_claim_rpc', 'taxi_purchase_vehicle_rpc', 'bank_move_cash_rpc',
   'bank_transfer_rpc', 'bank_open_deposit_rpc', 'bank_close_deposit_rpc',
   'bank_buy_stock_rpc', 'bank_sell_stock_rpc', 'bank_apply_loan_rpc', 'bank_repay_loan_rpc',
-  'family_create_rpc', 'family_cash_deposit_rpc', 'family_territory_attack_rpc',
+  'family_create_rpc', 'family_cancel_application_rpc', 'family_cash_deposit_rpc', 'family_territory_attack_rpc',
   'black_market_buy_seed_rpc', 'black_market_plant_rpc', 'black_market_harvest_rpc',
   'black_market_sell_rpc', 'district_travel_rpc', 'district_rest_rpc',
   'district_taxi_order_rpc', 'district_taxi_finish_ride_rpc',
