@@ -86,7 +86,9 @@ export function MiningTab({ app }: { app: MiningApp }) {
       if (data?.error) throw new Error(data.error);
       setState(data);
       if (typeof data?.money === 'number') app.setMoney(data.money);
-      if (data?.electricity_paid) app.showMsg(`Электричество: ${money(data.electricity_paid)}`);
+      if (data?.dismantled) app.showMsg('Ферма разобрана · детали возвращены в инвентарь');
+      else if (data?.component_sale_total) app.showMsg(`Детали проданы · +${money(data.component_sale_total)}`);
+      else if (data?.electricity_paid) app.showMsg(`Электричество: ${money(data.electricity_paid)}`);
       else if (data?.net_money) app.showMsg(`Продано · после налога +${money(data.net_money)}`);
       else if (typeof data?.installed_count === 'number') {
         const details = [
@@ -180,6 +182,17 @@ export function MiningTab({ app }: { app: MiningApp }) {
             {!rig.installed && <Btn disabled={busy} onClick={() => invoke('install_rig', { p_rig_id: rig.id })}>Установить</Btn>}
             {rig.installed && <Btn variant="secondary" disabled={busy} onClick={() => invoke(rig.is_running ? 'turn_off' : 'turn_on', { p_rig_id: rig.id })}>{rig.is_running ? <><Pause size={16} /> Остановить</> : <><Play size={16} /> Запустить</>}</Btn>}
             {rig.installed && <Btn variant="secondary" disabled={busy} onClick={() => invoke('uninstall_rig', { p_rig_id: rig.id })}>Снять</Btn>}
+            {rig.rig_type === 'gpu_farm' && !rig.installed && <Btn variant="secondary" disabled={busy} onClick={() => {
+              const gpuCount = Number(rig.gpu_count);
+              const gpuLabel = gpuCount % 10 === 1 && gpuCount % 100 !== 11
+                ? 'видеокарта'
+                : gpuCount % 10 >= 2 && gpuCount % 10 <= 4 && (gpuCount % 100 < 12 || gpuCount % 100 > 14)
+                  ? 'видеокарты'
+                  : 'видеокарт';
+              if (window.confirm(`Разобрать GPU-ферму? В инвентарь вернутся 5 основных деталей и ${gpuCount} ${gpuLabel}.`)) {
+                void run('mining_dismantle_gpu_farm_rpc', { p_rig_id: rig.id });
+              }
+            }}>Разобрать</Btn>}
           </div>
         </article>)}
       </div>
@@ -207,7 +220,16 @@ export function MiningTab({ app }: { app: MiningApp }) {
       <div className="mining-store-list">{items.map(item => <article className="mining-store-item" key={item.id}>
         <div><b>{item.title}</b><small>В наличии: {Number(components[item.id] || 0)}</small></div><strong>{money(item.price)}{item.batch ? ' / шт.' : ''}</strong>
         {item.batch && <input aria-label="Количество видеокарт" type="number" min="1" max="4" step="1" value={gpuQuantity} onChange={event => setGpuQuantity(event.target.value)} placeholder="1" />}
-        <Btn variant="secondary" disabled={busy || (item.batch && !gpuCount) || Number(app.money) < item.price * (item.batch ? gpuCount : 1)} onClick={() => invoke('buy_component', { p_item_id: item.id, p_quantity: item.batch ? gpuCount : 1 })}>Купить · {money(item.price * (item.batch ? gpuCount : 1))}</Btn>
+        <div className="mining-item-actions">
+          <Btn variant="secondary" disabled={busy || (item.batch && !gpuCount) || Number(app.money) < item.price * (item.batch ? gpuCount : 1)} onClick={() => invoke('buy_component', { p_item_id: item.id, p_quantity: item.batch ? gpuCount : 1 })}>Купить · {money(item.price * (item.batch ? gpuCount : 1))}</Btn>
+          {Number(components[item.id] || 0) > 0 && <Btn variant="secondary" disabled={busy} onClick={() => {
+            const quantity = Number(components[item.id] || 0);
+            const payout = Math.floor(item.price * 0.7) * quantity;
+            if (window.confirm(`Продать ${quantity} шт. «${item.title}» за ${money(payout)}? Цена продажи — 70% от магазинной.`)) {
+              void run('mining_sell_component_rpc', { p_item_id: item.id, p_quantity: quantity });
+            }
+          }}>Продать всё · {money(Math.floor(item.price * 0.7) * Number(components[item.id] || 0))}</Btn>}
+        </div>
       </article>)}</div>
       <div className="mining-build-row"><div><b>Собрать GPU-ферму</b><small>{corePartsReady}/5 основных деталей · после сборки установи GPU и размести ферму на площадке</small></div><Btn disabled={busy || !canBuild} onClick={() => invoke('build_gpu_farm')}>Собрать</Btn></div>
       <div className="mining-store-item"><div><b>ASIC-майнер</b><small>0,142 MC/день · 10 000 ₽ электричества/день · 1 место</small></div><strong>{money(2_000_000)} / шт.</strong><input aria-label="Количество ASIC-майнеров" type="number" min="1" max="500" step="1" value={asicQuantity} onChange={event => setAsicQuantity(event.target.value)} /><Btn disabled={busy || !asicCount || Number(app.money) < 2_000_000 * asicCount} onClick={() => invoke('buy_asic', { p_quantity: asicCount })}>Купить · {money(2_000_000 * asicCount)}</Btn></div>

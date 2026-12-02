@@ -29,6 +29,7 @@ const IDEMPOTENT_RPCS = new Set([
   'district_taxi_order_rpc', 'district_taxi_finish_ride_rpc',
   'mining_action_rpc', 'mining_sell_coin_rpc', 'mining_turn_on_all_rpc',
   'mining_install_all_rigs_rpc', 'open_number_case_rpc',
+  'mining_dismantle_gpu_farm_rpc', 'mining_sell_component_rpc',
 ]);
 
 const stableSerialize = (value: unknown): string => {

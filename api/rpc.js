@@ -39,6 +39,7 @@ const CLIENT_RPCS = new Set([
   'district_state_rpc', 'district_travel_rpc', 'district_rest_rpc', 'district_rest_state_rpc',
   'district_taxi_options_rpc', 'district_taxi_order_rpc', 'district_taxi_ride_state_rpc', 'district_taxi_finish_ride_rpc',
   'mining_state_rpc', 'mining_action_rpc', 'mining_sell_coin_rpc', 'mining_turn_on_all_rpc', 'mining_install_all_rigs_rpc',
+  'mining_dismantle_gpu_farm_rpc', 'mining_sell_component_rpc',
 ]);
 
 // Read-only screens may fetch several independent snapshots in one
@@ -74,6 +75,7 @@ const IDEMPOTENT_RPCS = new Set([
   'district_taxi_order_rpc', 'district_taxi_finish_ride_rpc',
   'mining_action_rpc', 'mining_sell_coin_rpc', 'mining_turn_on_all_rpc',
   'mining_install_all_rigs_rpc', 'open_number_case_rpc',
+  'mining_dismantle_gpu_farm_rpc', 'mining_sell_component_rpc',
 ]);
 
 export default async function handler(req, res) {
