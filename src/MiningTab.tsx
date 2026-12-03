@@ -24,6 +24,8 @@ type MiningRig = { id: string; rig_type: string; gpu_count: number; installed: b
 type MiningTransaction = { created_at: string; transaction_type: string; net_money: number; coin_amount: number };
 type MiningState = {
   error?: string; locked?: boolean; player_level?: number; level_required?: number;
+  dismantled?: boolean; component_sale_total?: number; sold_component?: string;
+  sold_quantity?: number; returned_components?: Record<string, number>;
   coin_balance?: number; coin_price?: number; components?: Record<string, number>;
   rigs?: MiningRig[]; transactions?: MiningTransaction[]; used_slots?: number;
   site_slots?: number; farm_slot_price?: number; money?: number;
@@ -248,3 +250,4 @@ export function MiningTab({ app }: { app: MiningApp }) {
     </>}
   </section>;
 }
+
