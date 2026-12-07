@@ -796,34 +796,36 @@ export default function App() {
     showMsg(`${data.ride.car_name} едет к тебе. Списание: ${data.ride.fare} ₽.`);
   });
 
-  const loadMarket = async (force = false, includeLeaderboard = true) => {
-    if (includeLeaderboard) {
-      const cache = marketLeaderboardCache.current;
-      if (!force && cache.until > Date.now()) {
+  const loadLeaderboard = useCallback(async (force = false) => {
+    const cache = marketLeaderboardCache.current;
+    if (!force && cache.until > Date.now()) {
+      setPlayers(cache.money);
+      setReferralLeaderboard(cache.referrals);
+      setReferralLeaderboardUnavailable(cache.referralsUnavailable);
+      return;
+    }
+    if (force && cache.pending) await cache.pending;
+    if (!cache.pending) {
+      cache.pending = (async () => {
+        const leaderboardResponse = await fetch('/api/players', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'leaderboard', init_data: (window as any).Telegram?.WebApp?.initData || '' }),
+        });
+        const leaderboard = await leaderboardResponse.json();
+        if (leaderboardResponse.ok) cache.money = leaderboard.players || [];
+        cache.referrals = Array.isArray(leaderboard.referrals) ? leaderboard.referrals : [];
+        cache.referralsUnavailable = !leaderboardResponse.ok || leaderboard.referrals_unavailable === true;
         setPlayers(cache.money);
         setReferralLeaderboard(cache.referrals);
         setReferralLeaderboardUnavailable(cache.referralsUnavailable);
-      } else {
-        if (force && cache.pending) await cache.pending;
-        if (!cache.pending) {
-          cache.pending = (async () => {
-            const leaderboardResponse = await fetch('/api/players', {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'leaderboard', init_data: (window as any).Telegram?.WebApp?.initData || '' }),
-            });
-            const leaderboard = await leaderboardResponse.json();
-            if (leaderboardResponse.ok) cache.money = leaderboard.players || [];
-            cache.referrals = Array.isArray(leaderboard.referrals) ? leaderboard.referrals : [];
-            cache.referralsUnavailable = !leaderboardResponse.ok || leaderboard.referrals_unavailable === true;
-            setPlayers(cache.money);
-            setReferralLeaderboard(cache.referrals);
-            setReferralLeaderboardUnavailable(cache.referralsUnavailable);
-            if (leaderboardResponse.ok) cache.until = Date.now() + 60_000;
-          })().finally(() => { cache.pending = null; });
-        }
-        await cache.pending;
-      }
+        if (leaderboardResponse.ok) cache.until = Date.now() + 60_000;
+      })().finally(() => { cache.pending = null; });
     }
+    await cache.pending;
+  }, []);
+
+  const loadMarket = async (force = false, includeLeaderboard = true) => {
+    if (includeLeaderboard) await loadLeaderboard(force);
     const mRes = await supabase.from('market_items').select('*').order('created_at', { ascending: false });
     if (mRes.data) setMarket(mRes.data);
   };
@@ -2010,9 +2012,9 @@ export default function App() {
     settingsOpen, setSettingsOpen, soundEnabled, changeSoundEnabled, vibrationEnabled, changeVibrationEnabled,
     bugOpen, setBugOpen, bugText, setBugText, submitBug, resetGame, quickBuyBiz, upgradeBusinessPassive, collectBusinessPassive, businessCatalog, loadBusinessCatalog, purchaseBusinessLocation, leaseBusinessLocation, finishBusinessLease, createBusinessAuction, bidBusinessAuction, activeBizId, setActiveBizId,
     career, selectProfession, selectTaxiCar, repairTaxiDriverCar, startProfessionCycle, stepProfessionCycle, finishProfessionCycle, claimProfessionReward, sellInventory,
-    adminDeleteMarketLot, loadMarket
+    adminDeleteMarketLot, loadMarket, loadLeaderboard
   }), [
-    user, tg, startParam, proc, toast, tab, nick, money, phone, hasCar, carModel, energy, currentDistrict, taxiRide, requestTaxiRide, hasHouse, houseType, refBalance, tipBalance, myRefCount, myBizs, activeBizType, chooseBizType, activeBizId, businessCatalog, loadBusinessCatalog, purchaseBusinessLocation, leaseBusinessLocation, finishBusinessLease, createBusinessAuction, bidBusinessAuction, vehicleState, refreshVehicleState, garageSetActive, homeUpgrade, buyTaxiVehicle, carOrderEnd, carTimeLeft, buildEnd, buildTimeLeft, phoneProdEnd, phoneProdTimeLeft, marketTab, businessOffers, refreshBusinessOffers, upgradeCasinoBusiness, buyBusinessProduct, restockBusinessProduct, setBusinessProductPrice, configureBusinessAutostock, transferBusinessCash, repairPersonalCarAtShop, repairTaxiCarAtShop, carHealth, players, referralLeaderboard, referralLeaderboardUnavailable, market, myJob, allWorkers, allBiz, selCafe, boardOpen, sellOpen, sellPrice, sellItemType, sellItemData, sellSource, quitOpen, refOpen, refreshProfile, avatarId, tgId, selG, inNick, brewEnd, bLeft, coffeeBonusUntil, returnBoostUntil, pid, onboardStep, tutorialWorkClicks, marketSlots, premiumBalance, premiumUntil, ownedCosmetics, profileFrame, profileBackground, donateAction, buyStars, openAdmin, workPay, bizBonusPercent, modifierOpen, isDailyOpen, dailyStreak, dailyMissions, boostEnd, promoOpen, promoInput, adminTab, role, bugOpen, bugText, showMsg, maintenanceEnabled, maintenanceAdmin, maintenanceBypass, maintenanceBusy, maintenanceError, setMaintenance, settingsOpen, setSettingsOpen, soundEnabled, changeSoundEnabled, vibrationEnabled, changeVibrationEnabled, career, selectProfession, repairTaxiDriverCar, startProfessionCycle, stepProfessionCycle, finishProfessionCycle, claimProfessionReward, sellInventory, numberCollection, phoneNumberRoll, carPlateRoll, numberSpinScreen, setNumberSpinScreen, refreshNumberCollection, spinPhoneNumber, sellPhoneNumber, activatePhoneNumber, spinCarPlate, resolveCarPlateRoll, activateCarNumber, sellCarNumber, listNumberMarketLot, openNumberCase
+    user, tg, startParam, proc, toast, tab, nick, money, phone, hasCar, carModel, energy, currentDistrict, taxiRide, requestTaxiRide, hasHouse, houseType, refBalance, tipBalance, myRefCount, myBizs, activeBizType, chooseBizType, activeBizId, businessCatalog, loadBusinessCatalog, purchaseBusinessLocation, leaseBusinessLocation, finishBusinessLease, createBusinessAuction, bidBusinessAuction, vehicleState, refreshVehicleState, garageSetActive, homeUpgrade, buyTaxiVehicle, carOrderEnd, carTimeLeft, buildEnd, buildTimeLeft, phoneProdEnd, phoneProdTimeLeft, marketTab, businessOffers, refreshBusinessOffers, upgradeCasinoBusiness, buyBusinessProduct, restockBusinessProduct, setBusinessProductPrice, configureBusinessAutostock, transferBusinessCash, repairPersonalCarAtShop, repairTaxiCarAtShop, carHealth, players, referralLeaderboard, referralLeaderboardUnavailable, market, myJob, allWorkers, allBiz, selCafe, boardOpen, sellOpen, sellPrice, sellItemType, sellItemData, sellSource, quitOpen, refOpen, refreshProfile, avatarId, tgId, selG, inNick, brewEnd, bLeft, coffeeBonusUntil, returnBoostUntil, pid, onboardStep, tutorialWorkClicks, marketSlots, premiumBalance, premiumUntil, ownedCosmetics, profileFrame, profileBackground, donateAction, buyStars, openAdmin, workPay, bizBonusPercent, modifierOpen, isDailyOpen, dailyStreak, dailyMissions, boostEnd, promoOpen, promoInput, adminTab, role, bugOpen, bugText, showMsg, maintenanceEnabled, maintenanceAdmin, maintenanceBypass, maintenanceBusy, maintenanceError, setMaintenance, settingsOpen, setSettingsOpen, soundEnabled, changeSoundEnabled, vibrationEnabled, career, selectProfession, repairTaxiDriverCar, startProfessionCycle, stepProfessionCycle, finishProfessionCycle, claimProfessionReward, sellInventory, numberCollection, phoneNumberRoll, carPlateRoll, numberSpinScreen, setNumberSpinScreen, refreshNumberCollection, spinPhoneNumber, sellPhoneNumber, activatePhoneNumber, spinCarPlate, resolveCarPlateRoll, activateCarNumber, sellCarNumber, listNumberMarketLot, openNumberCase, loadLeaderboard
   ]);
 
   const activeBiz = myBizs.find(b => b.id === activeBizId) || myBizs.find(b => b.biz_type === activeBizType);

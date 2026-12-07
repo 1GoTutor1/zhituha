@@ -791,6 +791,8 @@ export const MarketItem = ({ item, app, type }: any) => {
   </div>;
 };
 
+const LEADERBOARD_REFRESH_MS = 60_000;
+
 export const MarketTab = ({ app }: { app: any }) => {
   const [showTop, setShowTop] = useState(false);
   const [leaderboardMode, setLeaderboardMode] = useState<'money' | 'referrals' | 'donations'>('money');
@@ -801,25 +803,59 @@ export const MarketTab = ({ app }: { app: any }) => {
   const [shopPurchase, setShopPurchase] = useState<any>(null);
   const [shopQuantity, setShopQuantity] = useState(1);
   useEffect(() => {
+    if (!showTop || leaderboardMode === 'donations') return;
+    const refresh = () => {
+      if (document.visibilityState === 'hidden') return;
+      void app.loadLeaderboard(true).catch((error: unknown) => {
+        console.error('Leaderboard refresh failed:', error);
+      });
+    };
+    refresh();
+    const timer = window.setInterval(refresh, LEADERBOARD_REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [showTop, leaderboardMode, app.loadLeaderboard]);
+  useEffect(() => {
     if (!showTop || leaderboardMode !== 'donations') return;
     let active = true;
-    void (async () => {
-      try {
-        const response = await fetch('/api/players', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'donor_leaderboard', init_data: (window as any).Telegram?.WebApp?.initData || '' }),
-        });
-        const result = await response.json();
-        if (active) {
-          setDonationLeaderboardUnavailable(!response.ok);
-          if (response.ok) setDonationPlayers(result.players || []);
+    let pending = false;
+    const refresh = () => {
+      if (!active || pending || document.visibilityState === 'hidden') return;
+      pending = true;
+      void (async () => {
+        try {
+          const response = await fetch('/api/players', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'donor_leaderboard', init_data: (window as any).Telegram?.WebApp?.initData || '' }),
+          });
+          const result = await response.json();
+          if (active) {
+            const available = response.ok && Array.isArray(result.players);
+            setDonationLeaderboardUnavailable(!available);
+            setDonationPlayers(available ? result.players : []);
+          }
+        } catch {
+          if (active) {
+            setDonationLeaderboardUnavailable(true);
+            setDonationPlayers([]);
+          }
+        } finally {
+          pending = false;
         }
-      } catch {
-        if (active) setDonationLeaderboardUnavailable(true);
-      }
-    })();
-    return () => { active = false; };
+      })();
+    };
+    refresh();
+    const timer = window.setInterval(refresh, LEADERBOARD_REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [showTop, leaderboardMode]);
   const myLots = app.market.filter((m: any) => m.seller_id === app.pid).length;
   const maxSlots = app.marketSlots;
