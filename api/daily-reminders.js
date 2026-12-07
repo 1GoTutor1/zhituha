@@ -84,7 +84,7 @@ export default async function handler(req, res) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: player.telegram_id,
-            text: 'Давно тебя не видели в Житухе! Возвращайся: забери 5 000 ₽ и получи +15% к игровому заработку на 2 часа.',
+            text: 'Давно тебя не видели в «Монетории»! Возвращайся: забери 5 000 ₽ и получи +15% к игровому заработку на 2 часа.',
             reply_markup: {
               inline_keyboard: [[{ text: 'Вернуться в игру', web_app: { url: WEBAPP_URL } }]],
             },

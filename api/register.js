@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     let isSubscribed;
     try { isSubscribed = await checkChannelSubscription(user.id, BOT_TOKEN); }
     catch { return res.status(503).json({ error: 'Не удалось проверить подписку. Попробуй ещё раз.' }); }
-    if (!isSubscribed) return res.status(403).json({ error: 'Сначала подпишись на Telegram-канал Житухи.' });
+    if (!isSubscribed) return res.status(403).json({ error: 'Сначала подпишись на Telegram-канал «Монеторий».' });
     const telegramId = String(user.id);
     const { data: existing, error: lookupError } = await sb.from('players').select('*').eq('telegram_id', telegramId).maybeSingle();
     if (lookupError) throw lookupError;

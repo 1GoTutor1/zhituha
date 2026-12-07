@@ -228,7 +228,7 @@ const NumberSpinScreen = ({ app }: { app: any }) => {
   return <div className={`number-spin-screen${isCar ? ' is-car' : ' is-phone'}`} role="dialog" aria-modal="true" aria-label={isCar ? 'Крутка автомобильного номера' : 'Крутка телефонного номера'}>
     <div className="number-spin-shell">
       <header className="number-spin-header">
-        <div className="number-spin-brand"><span>Ж</span><div><b>Житуха</b><small>{isCar ? 'КРУТКА ГОСНОМЕРА' : 'НОМЕРНОЙ АВТОМАТ'}</small></div></div>
+        <div className="number-spin-brand"><span>М</span><div><b>Монеторий</b><small>{isCar ? 'КРУТКА ГОСНОМЕРА' : 'НОМЕРНОЙ АВТОМАТ'}</small></div></div>
         {!isCar && !spinning && <button type="button" onClick={closePhone}>Закрыть</button>}
       </header>
       <main className="number-spin-content">
@@ -422,8 +422,8 @@ export const TutorialCard = ({ app }: { app: any }) => {
     <div style={{ backgroundColor: 'rgba(61,126,166,0.10)', border: '1px solid #3d7ea6', borderRadius: 8, padding: 15, marginBottom: 20, position: 'relative' }}>
       <button onClick={app.skipTutorial} style={{ position: 'absolute', top: 10, right: 10, background: 'none', border: 'none', color: '#6b5f45', cursor: 'pointer' }}><X size={18} /></button>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-        <div style={{ fontSize: 30 }}>👨‍🦳</div>
-        <div><div style={{ fontWeight: 'bold', color: '#2f6a94' }}>Дядя Гоша</div><div style={{ fontSize: 12, color: '#6b5f45' }}>Шаг {app.onboardStep + 1} из 6</div></div>
+        <img src="/images/faceless-quest-guide.png" alt="Безликий" width={42} height={42} style={{ width: 42, height: 42, objectFit: 'contain', borderRadius: 8, background: 'rgba(255, 195, 46, .08)', flex: '0 0 auto' }} />
+        <div><div style={{ fontWeight: 'bold', color: '#2f6a94' }}>Безликий</div><div style={{ fontSize: 12, color: '#6b5f45' }}>Шаг {app.onboardStep + 1} из 6</div></div>
       </div>
       <div style={{ fontSize: 14, color: '#2f2a1d', marginBottom: 10 }}>{steps[app.onboardStep]}</div>
       {app.onboardStep === 2 && <Btn variant="primary" onClick={app.drinkTutorialCoffee} disabled={app.proc} style={{ padding: 10, fontSize: 14, marginBottom: 10 }}>Продолжить</Btn>}

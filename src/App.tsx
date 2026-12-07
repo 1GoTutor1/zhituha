@@ -71,7 +71,7 @@ const VerificationScreen = ({ title, description, error, onRetry }: { title: str
       <div className={`access-emblem${error ? ' is-error' : ''}`}>
         {error ? <ShieldAlert size={27} /> : <LoaderCircle size={27} className="access-spinner" />}
       </div>
-      <span className="access-kicker">ЖИТУХА · БЕЗОПАСНЫЙ ВХОД</span>
+      <span className="access-kicker">МОНЕТОРИЙ · БЕЗОПАСНЫЙ ВХОД</span>
       <h1>{error ? 'Не удалось проверить доступ' : title}</h1>
       <p>{error || description}</p>
       {!error && <div className="access-progress"><span /></div>}
@@ -1916,7 +1916,7 @@ export default function App() {
   const inviteFriend = () => {
     if (!tg || !pid) return; hapticFeedback('medium');
     const refLink = `https://t.me/${BOT_USERNAME}?startapp=ref_${getUid()}`;
-    const text = "Смотри какая Житуха залетай и ты! По моему приглашению ты получишь +1000 валюты:";
+    const text = "Залетай в «Монеторий» — игру, где решаешь ты! По моему приглашению ты получишь +1000 валюты:";
     tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(text)}`);
   };
 
@@ -2051,7 +2051,7 @@ export default function App() {
   if (user && isSubscribed === false) return (
     <div style={authPageStyle}>
       <Toast toast={toast} onClose={closeToast} /><Send size={60} color="#3d7ea6" style={{ marginBottom: 20 }} /><h1>Подпишись на канал!</h1>
-      <p style={{ color: '#6b5f45', marginBottom: 30, maxWidth: '300px' }}>Чтобы играть в Житуху, нужно быть подписанным на наш канал.</p>
+      <p style={{ color: '#6b5f45', marginBottom: 30, maxWidth: '300px' }}>Чтобы играть в «Монеторий», нужно быть подписанным на наш канал.</p>
       <Btn variant="secondary" onClick={() => tg?.openTelegramLink(CHANNEL_LINK)} style={{ maxWidth: '280px', marginBottom: 15 }}><Send size={20} /> Подписаться</Btn>
       <Btn variant="primary" onClick={verifySubscription} style={{ maxWidth: '280px' }}>Я подписался</Btn>
     </div>
@@ -2059,7 +2059,7 @@ export default function App() {
 
   if (!nick || !gender) return (
     <div style={authPageStyle}>
-      <Toast toast={toast} onClose={closeToast} /><h1>Житуха</h1><p style={{ color: '#6b5f45', marginBottom: '30px' }}>Создай персонажа</p>
+      <Toast toast={toast} onClose={closeToast} /><h1>Монеторий</h1><p style={{ color: '#6b5f45', marginBottom: '30px' }}>Создай персонажа</p>
       <div style={{ display: 'flex', gap: '20px', marginBottom: '20px' }}>
         <button onClick={() => selectGender('male')} style={{ fontSize: 20, padding: '10px 20px', cursor: 'pointer', backgroundColor: selG === 'male' ? 'rgba(61,126,166,0.15)' : '#fbf4e4', border: selG === 'male' ? '2px solid #3d7ea6' : '2px solid transparent', borderRadius: 8, color: '#2f2a1d' }}>Парень</button>
         <button onClick={() => selectGender('female')} style={{ fontSize: 20, padding: '10px 20px', cursor: 'pointer', backgroundColor: selG === 'female' ? 'rgba(61,126,166,0.15)' : '#fbf4e4', border: selG === 'female' ? '2px solid #3d7ea6' : '2px solid transparent', borderRadius: 8, color: '#2f2a1d' }}>Девушка</button>
@@ -2075,7 +2075,7 @@ export default function App() {
       {maintenanceEnabled && maintenanceAdmin && maintenanceBypass && <div className="maintenance-testing-banner"><div><b>ТЕХРАБОТЫ · ТЕСТОВЫЙ ВХОД</b><span>Игра пока закрыта для остальных</span></div><Btn variant="primary" disabled={maintenanceBusy} onClick={() => void setMaintenance(false)}>{maintenanceBusy ? 'Открываем…' : 'Открыть для всех'}</Btn></div>}
       <Toast toast={toast} onClose={closeToast} />
       <header className="game-topbar">
-        <div className="game-topbar-brand"><span className="game-topbar-mark">Ж</span><span><b>Житуха</b><small>ИГРА ПРО БОЛЬШУЮ ЖИЗНЬ</small></span></div>
+        <div className="game-topbar-brand"><span className="game-topbar-mark">М</span><span><b>Монеторий</b><small>ИГРА, ГДЕ РЕШАЕШЬ ТЫ</small></span></div>
         <div className="game-topbar-actions">
           <div className="game-topbar-balance"><Coins size={16} /><AnimatedNumber value={money} /></div>
           <button type="button" aria-label="Настройки" onClick={() => setSettingsOpen(true)}><Settings size={18} /></button>

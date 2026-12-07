@@ -48,7 +48,7 @@ export default async function handler(req, res) {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           title: pack.title,
-          description: `Донат-жетоны для профиля в игре Житуха`,
+          description: `Донат-жетоны для профиля в игре «Монеторий»`,
           payload: orderId,
           currency: 'XTR',
           prices: [{ label: pack.title, amount: pack.stars }],

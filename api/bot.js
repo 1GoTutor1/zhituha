@@ -97,7 +97,7 @@ const topKeyboard = (active = 'money') => ({ inline_keyboard: [
 const mainMenuKeyboard = async (tgId, appUrl = WEBAPP_URL) => {
   const admin = await isAdmin(tgId);
   const rows = [
-    [{ text: '🎮 Играть в Житуху', web_app: { url: appUrl } }],
+    [{ text: '🎮 Играть в Монеторий', web_app: { url: appUrl } }],
     [{ text: '💰 Баланс', callback_data: 'btn_balance' }, { text: '🏢 Бизнесы', callback_data: 'btn_biz' }],
     [{ text: '📈 Прогресс', callback_data: 'btn_progress' }],
     [{ text: '\uD83C\uDFC6 \u0422\u043e\u043f \u043f\u043e \u0434\u0435\u043d\u044c\u0433\u0430\u043c', callback_data: 'btn_top' }, { text: '\u2B50 \u0422\u043e\u043f \u043f\u043e \u0443\u0440\u043e\u0432\u043d\u044e', callback_data: 'btn_top_level' }],
@@ -264,7 +264,7 @@ bot.start(async (ctx) => {
   const appUrl = startPayload ? `${WEBAPP_URL}?start_param=${startPayload}` : WEBAPP_URL;
   const keyboard = await mainMenuKeyboard(ctx.from.id, appUrl);
 
-  await ctx.reply(`Привет, ${ctx.from.first_name}! 👋\n\nДобро пожаловать в «Житуху»! Выбери действие:`, {
+  await ctx.reply(`Привет, ${ctx.from.first_name}! 👋\n\nДобро пожаловать в «Монеторий» — игру, где решаешь ты! Выбери действие:`, {
     reply_markup: keyboard
   });
 });
@@ -362,7 +362,7 @@ bot.on('message', async (ctx, next) => {
         const payerName = donor?.nickname || [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(' ') || 'Без ника';
         const username = ctx.from.username ? ` (@${ctx.from.username})` : '';
         const notice = [
-          '💸 Новый донат в Житухе',
+          '💸 Новый донат в Монетории',
           `Игрок: ${payerName}${username}`,
           `Telegram ID: ${ctx.from.id}`,
           `Оплачено: ⭐ ${Number(payment.total_amount).toLocaleString('ru-RU')}`,

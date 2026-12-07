@@ -139,7 +139,7 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: 'Недостаточно прав для сброса игрока' });
     }
     if (player && player.is_subscribed !== true) {
-      return res.status(403).json({ error: 'Подпишись на Telegram-канал Житухи и нажми «Проверить подписку».' });
+      return res.status(403).json({ error: 'Подпишись на Telegram-канал «Монеторий» и нажми «Проверить подписку».' });
     }
 
     if (name === 'read_batch') {
