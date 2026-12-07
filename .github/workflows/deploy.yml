@@ -40,8 +40,8 @@ jobs:
           source_dir=/opt/zhituha-deploy-source
           repo_url=https://github.com/1GoTutor1/zhituha.git
 
-          if [ ! -f "$app_dir/.env.local" ]; then
-            echo "Missing $app_dir/.env.local; keeping the live app untouched."
+          if [ ! -f "$app_dir/.env" ]; then
+            echo "Missing $app_dir/.env; keeping the live app untouched."
             exit 1
           fi
 
@@ -55,7 +55,7 @@ jobs:
 
           git -C "$source_dir" fetch --depth 1 origin main
           git -C "$source_dir" reset --hard origin/main
-          ln -sfn "$app_dir/.env.local" "$source_dir/.env.local"
+          ln -sfn "$app_dir/.env" "$source_dir/.env.local"
 
           cd "$source_dir"
           lock_hash="$(sha256sum package-lock.json | cut -d' ' -f1)"
