@@ -804,6 +804,7 @@ export default function App() {
         setReferralLeaderboard(cache.referrals);
         setReferralLeaderboardUnavailable(cache.referralsUnavailable);
       } else {
+        if (force && cache.pending) await cache.pending;
         if (!cache.pending) {
           cache.pending = (async () => {
             const leaderboardResponse = await fetch('/api/players', {
@@ -1995,8 +1996,7 @@ export default function App() {
     if (data && data.error) throw new Error(data.error);
 
     showMsg("Игра полностью сброшена!"); hapticFeedback('heavy');
-    loadData(true);
-    loadMarket();
+    await Promise.all([loadData(true), loadMarket(true)]);
   });
   
     const quickBuyBiz = (type: 'coffee' | 'salon' | 'taxi' | 'construction') => {
