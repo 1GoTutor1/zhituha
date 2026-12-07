@@ -33,6 +33,7 @@ const FamilyTab = lazy(() => import('./FamilyTab').then((module) => ({ default: 
 const BlackMarketTab = lazy(() => import('./BlackMarketTab').then((module) => ({ default: module.BlackMarketTab })));
 const SeasonPassTab = lazy(() => loadTabs().then((module) => ({ default: module.SeasonPassTab })));
 const DistrictMapTab = lazy(() => import('./DistrictMapTab').then((module) => ({ default: module.DistrictMapTab })));
+const CardAlbumTab = lazy(() => import('./CardAlbumTab'));
 const MiningTab = lazy(() => import('./MiningTab').then((module) => ({ default: module.MiningTab })));
 const CasesTab = lazy(() => import('./CasesTab').then((module) => ({ default: module.CasesTab })));
 
@@ -197,7 +198,7 @@ export default function App() {
   const [workCaptchaImage, setWorkCaptchaImage] = useState('');
   const [workCaptchaInput, setWorkCaptchaInput] = useState('');
   const [workCaptchaError, setWorkCaptchaError] = useState('');
-  const [tab, setTab] = useState<'home' | 'shop' | 'inventory' | 'market' | 'business' | 'jobs' | 'cafe' | 'casino' | 'bank' | 'profile' | 'family' | 'black_market' | 'season_pass' | 'district_map' | 'mining' | 'cases' | 'admin'>('home');
+  const [tab, setTab] = useState<'home' | 'shop' | 'inventory' | 'market' | 'business' | 'jobs' | 'cafe' | 'casino' | 'bank' | 'profile' | 'family' | 'black_market' | 'season_pass' | 'district_map' | 'mining' | 'cases' | 'card_album' | 'admin'>('home');
   const [nick, setNick] = useState('');
   const [inNick, setInNick] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | null>(null);
@@ -342,6 +343,17 @@ export default function App() {
     setToast({ msg, err, id: Date.now() });
     playUiSound(sound || (err ? 'error' : 'success'));
   }, []);
+  useEffect(() => {
+    const handleCardDrop = (event: Event) => {
+      const drop = (event as CustomEvent<{ card?: { title?: string }; is_new?: boolean }>).detail;
+      if (!drop?.card) return;
+      showMsg(drop.is_new
+        ? `Новая карточка: ${drop.card.title || 'открой альбом'}`
+        : `Повтор карточки: ${drop.card.title || 'открой альбом'}`, false, 'reward');
+    };
+    window.addEventListener('zhituha:card-drop', handleCardDrop);
+    return () => window.removeEventListener('zhituha:card-drop', handleCardDrop);
+  }, [showMsg]);
   const closeToast = () => setToast(null);
   // Идентификатор игрока = Telegram id. В браузере вне Telegram (dev-режим) разрешаем
   // локальную заглушку, но в самом Telegram — только реальный id из initDataUnsafe.
@@ -2117,6 +2129,7 @@ export default function App() {
         {tab === 'season_pass' && <SeasonPassTab app={app} />}
         {tab === 'district_map' && <DistrictMapTab app={app} />}
         {tab === 'mining' && <MiningTab app={app} />}
+        {tab === 'card_album' && <CardAlbumTab app={app} />}
         {tab === 'admin' && <AdminTab app={app} />}
         </main>
       </Suspense>

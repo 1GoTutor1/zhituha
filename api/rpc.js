@@ -24,6 +24,7 @@ const CLIENT_RPCS = new Set([
   'business_autostock_state_rpc', 'business_autostock_configure_rpc',
   'business_sales_history_rpc',
   'casino_business_state_rpc', 'casino_business_upgrade_rpc',
+  'card_album_state_rpc',
   'daily_missions_state_rpc', 'daily_mission_claim_rpc',
   'season_pass_state_rpc', 'season_pass_unlock_premium_rpc', 'season_pass_claim_rpc', 'season_pass_select_badges_rpc',
   'business_repair_personal_car_rpc', 'business_repair_taxi_car_rpc',
@@ -77,6 +78,29 @@ const IDEMPOTENT_RPCS = new Set([
   'mining_install_all_rigs_rpc', 'open_number_case_rpc',
   'mining_dismantle_gpu_farm_rpc', 'mining_sell_component_rpc',
 ]);
+
+const CARD_ALBUM_ACTION_CATEGORIES = {
+  work_rpc: 'work',
+  taxi_collect_rpc: 'city',
+  district_travel_rpc: 'city',
+  business_shop_buy_rpc: 'business',
+  mining_action_rpc: 'tech',
+};
+
+function isCardAlbumActionSuccessful(name, data, args) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.error || data.success === false) return false;
+  if (name === 'work_rpc') {
+    return data.work_pay != null && !data.captcha_required && !data.ignored && !data.blocked;
+  }
+  if (name === 'taxi_collect_rpc') return Number(data.income || 0) > 0;
+  if (name === 'district_travel_rpc') return data.success === true;
+  if (name === 'business_shop_buy_rpc') return data.success === true;
+  if (name === 'mining_action_rpc') {
+    return ['buy_component', 'buy_asic', 'buy_industrial', 'build_gpu_farm', 'install_gpu', 'install_rig', 'uninstall_rig', 'expand_site']
+      .includes(args?.p_action);
+  }
+  return false;
+}
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -281,7 +305,22 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'RPC failed' });
     }
 
-    return res.status(200).json({ data });
+    let cardDrop = null;
+    const cardCategory = CARD_ALBUM_ACTION_CATEGORIES[name];
+    if (!error && cardCategory && isCardAlbumActionSuccessful(name, data, args)) {
+      const { data: award, error: awardError } = await sb.rpc('card_album_award_rpc', {
+        p_player_id: player.id,
+        p_action_id: idempotencyKey,
+        p_category: cardCategory,
+      });
+      if (awardError) {
+        console.error('Card album award failed:', awardError.code, awardError.message);
+        return res.status(500).json({ error: 'Card album reward sync failed' });
+      }
+      cardDrop = award;
+    }
+
+    return res.status(200).json({ data, ...(cardDrop ? { card_drop: cardDrop } : {}) });
   } catch (error) {
     console.error('RPC gateway error:', error?.message || error);
     return res.status(500).json({ error: 'RPC service failed' });

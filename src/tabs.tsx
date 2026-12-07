@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Coins, UserPlus, Briefcase, Coffee, Users, Smartphone, Phone, Car, Building, Store, Hammer, ChevronRight, Gift, Wrench, Search, ShieldAlert, Ban, Trash2, ArrowLeft, X, Backpack, Bug, AlertTriangle, Wallet, ScrollText, RefreshCw, Trophy, Palette, Settings, Volume2, VolumeX, Vibrate, Pickaxe, TreePine, Fish, Sprout, PackageCheck, CarFront, Crown, Ticket, LockKeyhole, Check, Medal, Sparkles } from 'lucide-react';
+import { Coins, UserPlus, Briefcase, Coffee, Users, Smartphone, Phone, Car, Building, Store, Hammer, ChevronRight, Gift, Wrench, Search, ShieldAlert, Ban, Trash2, ArrowLeft, X, Backpack, Bug, AlertTriangle, Wallet, ScrollText, RefreshCw, Trophy, Palette, Settings, Volume2, VolumeX, Vibrate, Pickaxe, TreePine, Fish, Sprout, PackageCheck, CarFront, Crown, Ticket, LockKeyhole, Check, Medal, Sparkles, BookOpen } from 'lucide-react';
 import { 
   getAvatar, BUILDING_PRICE,
   TAXI_REPAIR_LADA, TAXI_REPAIR_TOYOTA, DAILY_REWARDS, S, getDayModifier,
@@ -733,6 +733,12 @@ export const HomeTab = ({ app }: { app: any }) => {
           <Coffee size={24} color="#b06a15" /><span style={{ fontSize: 13 }}>Пить кофе</span>
         </button>
       </div>
+
+      <button type="button" onClick={() => app.setTab('card_album')} style={{ width: '100%', marginBottom: 20, padding: '13px 15px', display: 'flex', alignItems: 'center', gap: 12, borderRadius: 12, background: 'linear-gradient(120deg, #172438, #1d2b40)', border: '1px solid rgba(112, 174, 238, .32)', color: '#edf5ff', textAlign: 'left', cursor: 'pointer' }}>
+        <span style={{ width: 42, height: 42, display: 'grid', placeItems: 'center', flex: '0 0 auto', borderRadius: 11, background: 'rgba(92, 153, 222, .16)', color: '#82b9f4' }}><BookOpen size={22} /></span>
+        <span style={{ flex: 1 }}><b style={{ display: 'block', fontSize: 15 }}>Альбом карточек</b><small style={{ display: 'block', marginTop: 3, color: '#a9bdd4' }}>Собери коллекцию из 32 карточек</small></span>
+        <ChevronRight size={19} color="#9cb8d6" />
+      </button>
 
       {(app.role === 'admin' || app.role === 'superadmin') && <>
         <button onClick={app.openAdmin} style={{ width: '100%', marginBottom: 10, padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, borderRadius: 10, border: '2px solid #8f302b', background: 'linear-gradient(180deg, #c94b40, #a9322a)', color: '#fff4e0', boxShadow: '0 4px 0 rgba(90,35,30,.35)', fontFamily: 'Russo One, sans-serif', fontSize: 14, cursor: 'pointer' }}><ShieldAlert size={20} /> Панель администратора</button>

@@ -106,6 +106,9 @@ export const supabase = new Proxy(client, {
           const result = await response.json();
           if (pending && response.status < 500) clearIdempotencyKey(pending.storageKey);
           if (!response.ok) return { data: null, error: { message: result?.error || 'RPC request failed' } };
+          if (result?.card_drop?.card && typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('zhituha:card-drop', { detail: result.card_drop }));
+          }
           return { data: result.data, error: null };
         } catch (error) {
           return { data: null, error: { message: error instanceof Error ? error.message : 'RPC request failed' } };
