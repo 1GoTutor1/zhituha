@@ -88,7 +88,16 @@ jobs:
           rsync -a --delete "$source_dir/dist/" "$app_dir/dist/"
 
           systemctl restart zhituha.service
-          systemctl is-active --quiet zhituha.service
-          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3000/
-          echo "Zhituha deployed successfully."
+          for attempt in $(seq 1 30); do
+            if systemctl is-active --quiet zhituha.service && curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3000/; then
+              echo "Monetory deployed successfully."
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "The app did not become ready on http://127.0.0.1:3000 within 30 seconds."
+          systemctl status zhituha.service --no-pager -l || true
+          journalctl -u zhituha.service -n 80 --no-pager || true
+          exit 1
           REMOTE
