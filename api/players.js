@@ -64,7 +64,27 @@ export default async function handler(req, res) {
       return res.status(200).json(data);
     }
 
-    if (action === 'leaderboard') {
+    if (action === 'level_leaderboard') {
+      const { data: players, error } = await sb.from('players')
+        .select('id, nickname, player_level, player_xp')
+        .or('is_banned.is.null,is_banned.eq.false')
+        .not('role', 'in', '(admin,superadmin)')
+        .order('player_level', { ascending: false })
+        .order('player_xp', { ascending: false })
+        .order('nickname', { ascending: true })
+        .limit(5);
+      if (error) throw error;
+      return res.status(200).json({ players: players || [] });
+    }
+
+    if (action === 'admin_growth') {
+      if (!['admin', 'superadmin'].includes(player.role)) return res.status(403).json({ error: 'Admin access required' });
+      const { data, error } = await sb.rpc('admin_growth_funnel_rpc');
+      if (error) throw error;
+      return res.status(200).json({ funnel: data || { sources: [] } });
+    }
+
+    if (action === 'leaderboard')
       const [{ data, error }, { data: rankedReferrals, error: referralError }] = await Promise.all([
         sb.from('players').select('id, nickname, money, profile_background, owned_cosmetics, premium_until, season_badge_showcase')
           .or('is_banned.is.null,is_banned.eq.false').order('money', { ascending: false }).limit(10),

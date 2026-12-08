@@ -206,23 +206,14 @@ const getTop = async (ctx) => {
 };
 
 const getLevelTop = async (ctx) => {
-  const { data: top, error } = await supabase.from('players')
-    .select('nickname, player_level, player_xp')
-    .order('player_level', { ascending: false })
-    .order('player_xp', { ascending: false })
-    .limit(5);
-  if (error || !top) {
-    console.error('Level leaderboard query failed:', error?.message);
-    return replyOrEdit(ctx, 'Не удалось загрузить рейтинг уровней. Проверь миграцию профессий.', { reply_markup: topKeyboard('level') });
-  }
-  let text = '\u2B50 *\u0422\u043e\u043f-5 \u043f\u043e \u0443\u0440\u043e\u0432\u043d\u044e*\n\n';
-  top.forEach((player, index) => {
-    const medal = index === 0 ? '\uD83E\uDD47' : index === 1 ? '\uD83E\uDD48' : index === 2 ? '\uD83E\uDD49' : '\uD83D\uDC64';
-    const level = Math.max(1, Number(player.player_level) || 1);
-    const xp = Math.max(0, Number(player.player_xp) || 0);
-    text += `${medal} ${escapeMarkdown(player.nickname || 'Игрок')} - *ур. ${level}* | ${xp.toLocaleString('ru-RU')} XP\n`;
+  const gameUrl = new URL(WEBAPP_URL);
+  gameUrl.searchParams.set('leaderboard', 'level');
+  await replyOrEdit(ctx, '⭐ Топ по уровню теперь открыт в игре. Нажми кнопку ниже — там показываются актуальные места и XP.', {
+    reply_markup: { inline_keyboard: [
+      [{ text: 'Открыть топ уровней в игре', web_app: { url: gameUrl.toString() } }],
+      [{ text: 'Назад', callback_data: 'btn_back' }],
+    ] },
   });
-  await replyOrEdit(ctx, text, { parse_mode: 'Markdown', reply_markup: topKeyboard('level') });
 };
 
 const getBiz = async (ctx) => {

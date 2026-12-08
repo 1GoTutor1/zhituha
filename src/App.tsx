@@ -199,7 +199,7 @@ export default function App() {
   const [workCaptchaImage, setWorkCaptchaImage] = useState('');
   const [workCaptchaInput, setWorkCaptchaInput] = useState('');
   const [workCaptchaError, setWorkCaptchaError] = useState('');
-  const [tab, setTab] = useState<'home' | 'shop' | 'inventory' | 'market' | 'business' | 'jobs' | 'cafe' | 'casino' | 'bank' | 'profile' | 'family' | 'black_market' | 'season_pass' | 'district_map' | 'mining' | 'cases' | 'card_album' | 'admin'>('home');
+  const [tab, setTab] = useState<'home' | 'shop' | 'inventory' | 'market' | 'business' | 'jobs' | 'cafe' | 'casino' | 'bank' | 'profile' | 'family' | 'black_market' | 'season_pass' | 'district_map' | 'mining' | 'cases' | 'card_album' | 'admin'>(() => new URLSearchParams(window.location.search).get('leaderboard') === 'level' ? 'market' : 'home');
   const [nick, setNick] = useState('');
   const [inNick, setInNick] = useState('');
   const [gender, setGender] = useState<'male' | 'female' | null>(null);
@@ -293,7 +293,7 @@ export default function App() {
   const [allBiz, setAllBiz] = useState<any[]>([]);
   const [selCafe, setSelCafe] = useState<any>(null);
   const [boardOpen, setBoardOpen] = useState(false);
-  const [adminTab, setAdminTab] = useState<'players' | 'promos' | 'logs' | 'market'>('players');
+  const [adminTab, setAdminTab] = useState<'players' | 'promos' | 'logs' | 'market' | 'growth'>('players');
 
   const [modifierOpen, setModifierOpen] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
