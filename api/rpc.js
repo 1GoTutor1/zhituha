@@ -10,7 +10,7 @@ const CLIENT_RPCS = new Set([
   'buy_coffee_rpc', 'collect_coffee_cash_rpc', 'hire_worker_rpc', 'fire_worker_rpc', 'quit_job_rpc',
   'buy_phone_rpc', 'list_item_rpc', 'buy_market_item', 'collect_ref_bonus_rpc', 'collect_tips_rpc',
   'redeem_promo', 'reset_game_rpc', 'log_action_rpc', 'get_logs_rpc', 'cleanup_logs_rpc',
-  'admin_give_money_rpc', 'admin_set_ban_rpc', 'admin_delete_biz_rpc', 'admin_reset_player_rpc', 'create_promo_rpc',
+  'admin_give_money_rpc', 'admin_set_ban_rpc', 'admin_set_chat_mute_rpc', 'admin_delete_biz_rpc', 'admin_reset_player_rpc', 'create_promo_rpc',
   'admin_delete_market_lot_rpc',
   'get_casino_round_rpc', 'place_bet_rpc', 'casino_slots_spin_rpc', 'casino_slots_history_rpc',
   'profession_state_rpc', 'select_profession_rpc', 'start_profession_cycle_rpc',
@@ -138,6 +138,9 @@ export default async function handler(req, res) {
     if (name === 'admin_reset_player_rpc' && !['admin', 'superadmin'].includes(player?.role)) {
       return res.status(403).json({ error: 'Недостаточно прав для сброса игрока' });
     }
+    if (name === 'admin_set_chat_mute_rpc' && !['admin', 'superadmin'].includes(player?.role)) {
+      return res.status(403).json({ error: 'Недостаточно прав для управления мутом' });
+    }
     if (player && player.is_subscribed !== true) {
       return res.status(403).json({ error: 'Подпишись на Telegram-канал «Монеторий» и нажми «Проверить подписку».' });
     }
@@ -173,7 +176,7 @@ export default async function handler(req, res) {
       if (!['admin', 'superadmin'].includes(player?.role)) {
         return res.status(403).json({ error: 'Admin access required' });
       }
-      const allowedActions = new Set(['admin_ban', 'admin_unban', 'admin_delete_biz', 'admin_create_promo']);
+      const allowedActions = new Set(['admin_ban', 'admin_unban', 'admin_chat_mute', 'admin_chat_unmute', 'admin_delete_biz', 'admin_create_promo']);
       if (!allowedActions.has(args.p_action_type)) {
         return res.status(400).json({ error: 'Unsupported audit action' });
       }
@@ -181,6 +184,8 @@ export default async function handler(req, res) {
         ? args.p_details : {};
       const allowedDetailKeys = args.p_action_type === 'admin_ban' || args.p_action_type === 'admin_unban'
         ? ['target_nick', 'target_id']
+        : args.p_action_type === 'admin_chat_mute' || args.p_action_type === 'admin_chat_unmute'
+          ? ['target_nick', 'target_id', 'duration_minutes']
         : args.p_action_type === 'admin_delete_biz'
           ? ['target_nick', 'target_id', 'biz_id', 'biz_name']
           : ['code', 'amount', 'max_uses'];

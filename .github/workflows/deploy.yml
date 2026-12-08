@@ -86,6 +86,7 @@ jobs:
 
           rsync -a --delete "$source_dir/api/" "$app_dir/api/"
           rsync -a --delete "$source_dir/dist/" "$app_dir/dist/"
+          rsync -a "$source_dir/server.js" "$app_dir/server.js"
 
           systemctl restart zhituha.service
           for attempt in $(seq 1 30); do

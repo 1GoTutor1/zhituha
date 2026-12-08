@@ -1,6 +1,7 @@
 import { Component, useState, useEffect, useRef, useMemo, lazy, Suspense, useCallback, type ReactNode } from 'react';
 import { useTelegram } from './useTelegram';
 import { supabase } from './supabaseClient';
+import HomeChat from './HomeChat';
 import { Send, ShieldAlert, Wrench, LoaderCircle, Settings, Coins } from 'lucide-react';
 import { isUiSoundEnabled, playUiSound, setUiSoundEnabled, type UiSound } from './sound';
 import { isUiVibrationEnabled, setUiVibrationEnabled } from './preferences';
@@ -2150,6 +2151,7 @@ export default function App() {
         </main>
       </Suspense>
       </TabErrorBoundary>
+      {tab === 'home' && <HomeChat />}
       {tab !== 'admin' && <BottomNav app={app} />}
     </div>
   );

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "start": "node server.js",
     "test:garage": "node tests/garage-integration.mjs",
     "episode:align": "node marketing/series/episode-01-balance/audio/align-subtitles.mjs",
     "episode:render": "node marketing/series/episode-01-balance/render-video.mjs",
@@ -14,6 +15,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
+    "express": "^5.3.0",
     "lucide-react": "^1.61.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
