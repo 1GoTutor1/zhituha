@@ -10,7 +10,7 @@ type Loan = { id: string; collateral_type: 'car' | 'house' | 'business'; collate
 type Holding = { symbol: string; shares: number; price: number; value: number; cost_basis: number; realized_profit: number; liquidation_value: number; dividends_received: number };
 type Transaction = { id: number; operation: string; amount: number; details: Record<string, unknown>; created_at: string };
 type OwnedBusiness = { id: string; biz_type: string; business_name: string; passive_level?: number | null };
-type BankState = { wallet: number; balance: number; deposits: Deposit[]; loan: Loan | null; holdings: Holding[]; stocks: Stock[]; transactions: Transaction[]; server_now: string };
+type BankState = { wallet: number; balance: number; bank_limit: number; bank_room: number; vip_active: boolean; deposits: Deposit[]; loan: Loan | null; holdings: Holding[]; stocks: Stock[]; transactions: Transaction[]; server_now: string };
 type RpcReply = { data: unknown; error: { message: string } | null };
 type BankApp = {
   pid: string | null;
@@ -193,7 +193,11 @@ export const BankTab = ({ app: rawApp }: { app: unknown }) => {
       if (typeof payload.wallet === 'number') app.setMoney?.(payload.wallet);
       await loadBank(true);
       app.hapticFeedback?.('medium');
-      if (rpcName === 'bank_transfer_rpc') {
+      if (rpcName === 'bank_sell_stock_rpc' && Number(payload.wallet_credited) > 0) {
+        app.showMsg?.(`Акции проданы · ${money(Number(payload.bank_credited))} на счёт, ${money(Number(payload.wallet_credited))} в кошелёк`);
+      } else if (rpcName === 'bank_move_cash_rpc' && Number(payload.remainder) > 0) {
+        app.showMsg?.(`Внесено ${money(Number(payload.amount_deposited))} · ${money(Number(payload.remainder))} осталось в кошельке из-за лимита`);
+      } else if (rpcName === 'bank_transfer_rpc') {
         const fee = Number(payload.fee) || 0;
         const commission = Number(payload.commission_percent) || 0;
         const remaining = Number(payload.daily_remaining) || 0;
@@ -257,6 +261,9 @@ export const BankTab = ({ app: rawApp }: { app: unknown }) => {
         <div style={{ ...S.card, margin: 0, padding: 12 }}><div style={{ color: '#6b5f45', fontSize: 11 }}>Наличные</div><b style={{ color: '#b06a15' }}>{money(Number(bank?.wallet ?? app.money))}</b></div>
         <div style={{ ...S.card, margin: 0, padding: 12 }}><div style={{ color: '#6b5f45', fontSize: 11 }}>На банковском счёте</div><b style={{ color: '#3d7ea6' }}>{money(bank?.balance || 0)}</b></div>
       </div>
+      {bank && <div style={{ margin: '-7px 0 12px', textAlign: 'left', color: 'var(--text-muted)', fontSize: 11 }}>
+        Лимит счёта: {money(bank.bank_limit)}{bank.vip_active ? ' · VIP' : ''} · свободно {money(bank.bank_room)}
+      </div>}
 
       <div className="bank-section-tabs" style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 8, marginBottom: 10 }}>
         {sections.map(item => <button key={item.id} type="button" aria-pressed={section === item.id} onClick={() => setSection(item.id)} style={{ flex: '0 0 auto', border: section === item.id ? '1px solid #3d7ea6' : '1px solid rgba(90,70,40,.16)', borderRadius: 8, padding: '8px 10px', background: section === item.id ? 'rgba(61,126,166,.12)' : '#fbf4e4', color: section === item.id ? '#2e6688' : '#6b5f45', fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>{item.title}</button>)}

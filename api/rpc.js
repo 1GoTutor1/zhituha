@@ -28,7 +28,7 @@ const CLIENT_RPCS = new Set([
   'daily_missions_state_rpc', 'daily_mission_claim_rpc',
   'season_pass_state_rpc', 'season_pass_unlock_premium_rpc', 'season_pass_claim_rpc', 'season_pass_select_badges_rpc',
   'business_repair_personal_car_rpc', 'business_repair_taxi_car_rpc',
-  'business_vehicle_state_rpc', 'player_garage_state_rpc', 'garage_set_active_rpc', 'home_upgrade_rpc', 'taxi_purchase_vehicle_rpc',
+  'business_vehicle_state_rpc', 'player_garage_state_rpc', 'garage_set_active_rpc', 'home_upgrade_rpc', 'taxi_purchase_vehicle_rpc', 'taxi_sell_vehicle_rpc',
   'bank_get_state_rpc', 'bank_move_cash_rpc', 'bank_transfer_rpc', 'bank_open_deposit_rpc',
   'bank_close_deposit_rpc', 'bank_buy_stock_rpc', 'bank_sell_stock_rpc', 'bank_apply_loan_rpc',
   'bank_repay_loan_rpc',
@@ -250,7 +250,7 @@ export default async function handler(req, res) {
           && ['PGRST202', '42883', '42P01', '42703'].includes(error.code)) {
         return res.status(400).json({ error: 'Обновление каталога бизнесов ещё не установлено в Supabase. Примените миграцию профессий и инвентаря, затем sql/BUSINESS_LOCATIONS_MIGRATION.sql.' });
       }
-      if (['business_shop_state_rpc', 'business_cash_transfer_rpc', 'business_shop_restock_rpc', 'business_shop_set_price_rpc', 'business_shop_buy_rpc', 'business_repair_personal_car_rpc', 'business_repair_taxi_car_rpc', 'business_vehicle_state_rpc', 'taxi_purchase_vehicle_rpc', 'start_car_order_rpc', 'finish_business_timer_rpc', 'taxi_collect_rpc'].includes(name)
+      if (['business_shop_state_rpc', 'business_cash_transfer_rpc', 'business_shop_restock_rpc', 'business_shop_set_price_rpc', 'business_shop_buy_rpc', 'business_repair_personal_car_rpc', 'business_repair_taxi_car_rpc', 'business_vehicle_state_rpc', 'taxi_purchase_vehicle_rpc', 'taxi_sell_vehicle_rpc', 'start_car_order_rpc', 'finish_business_timer_rpc', 'taxi_collect_rpc'].includes(name)
           && ['PGRST202', '42883', '42P01', '42703'].includes(error.code)) {
         return res.status(400).json({ error: 'Система бизнесов ещё не установлена полностью. Проверьте sql/BUSINESS_COMMERCE_MIGRATION.sql и sql/DEALERSHIP_FLEET_MIGRATION.sql.' });
       }
