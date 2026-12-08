@@ -84,7 +84,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ funnel: data || { sources: [] } });
     }
 
-    if (action === 'leaderboard')
+    if (action === 'leaderboard') {
       const [{ data, error }, { data: rankedReferrals, error: referralError }] = await Promise.all([
         sb.from('players').select('id, nickname, money, profile_background, owned_cosmetics, premium_until, season_badge_showcase')
           .or('is_banned.is.null,is_banned.eq.false').order('money', { ascending: false }).limit(10),
