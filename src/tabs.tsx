@@ -694,7 +694,7 @@ export const HomeTab = ({ app }: { app: any }) => {
           const complete = Number(mission.progress) >= Number(mission.target);
           return <div key={mission.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderTop: '1px solid rgba(255,255,255,.08)' }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>{description}</div>
+              <div style={{ fontSize: 13, fontWeight: 700 }}>{mission.title || description}</div>
               <div style={{ fontSize: 11, color: '#b9a6d0', marginTop: 3 }}>{Math.min(Number(mission.progress), Number(mission.target))}/{mission.target} · награда {Number(mission.reward).toLocaleString('ru-RU')} ₽</div>
               <div style={{ height: 4, marginTop: 5, borderRadius: 5, background: 'rgba(255,255,255,.12)' }}><div style={{ height: '100%', width: `${Math.min(100, Number(mission.progress) / Number(mission.target) * 100)}%`, borderRadius: 5, background: '#ff9824' }} /></div>
             </div>
