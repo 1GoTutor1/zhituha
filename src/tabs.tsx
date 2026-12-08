@@ -621,7 +621,6 @@ export const HomeTab = ({ app }: { app: any }) => {
   const seasonLocked = !!seasonPass && seasonOpenSeconds > 0;
   const av = getAvatar(app.avatarId);
   const myCoffee = app.myBizs?.find((b: any) => b.biz_type === 'coffee');
-  const hasBusiness = (app.myBizs || []).length > 0;
   const readyMissions = (app.dailyMissions || []).filter((mission: { claimed?: boolean; progress?: number; target?: number }) => !mission.claimed && Number(mission.progress) >= Number(mission.target)).length;
   const activeMissions = (app.dailyMissions || []).filter((mission: { claimed?: boolean; progress?: number; target?: number }) => !mission.claimed && Number(mission.progress) < Number(mission.target)).length;
   const modifier = getDayModifier();
@@ -640,6 +639,7 @@ export const HomeTab = ({ app }: { app: any }) => {
             </div>
             <div style={{ fontSize: 13, color: '#6b5f45', display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
               ID: {app.tgId.slice(0, 6)}
+              <span className="home-player-level">{'\u0423\u0440\u043e\u0432\u0435\u043d\u044c'} {app.career?.level || 1}</span>
               {app.boostEnd > Date.now() && <span style={{ color: '#c0453a', fontWeight: 'bold', marginLeft: 5, fontSize: 11, border: '1px solid #c0453a', padding: '1px 4px', borderRadius: 4 }}>x1.1 БУСТ</span>}
             </div>
           </div>
@@ -651,9 +651,7 @@ export const HomeTab = ({ app }: { app: any }) => {
       </div>
 
       <section className="home-hero">
-        <div className="home-hero-topline"><span>ТВОЯ ИГРА</span><span className="home-hero-level">Уровень {app.career?.level || 1}</span></div>
-        <h1>{hasBusiness ? 'Твой следующий ход.' : 'Первая смена.'}</h1>
-        <p>{hasBusiness ? 'Открывай новые возможности и развивай своё дело.' : 'Заработай первые деньги и открой свой бизнес.'}</p>
+        <h1 className="home-page-title">{'\u0413\u043b\u0430\u0432\u043d\u0430\u044f'}</h1>
         <div className="home-hero-business-progress" aria-label={'Бизнесов: ' + Math.min(3, (app.myBizs || []).length) + ' из 3'}>
           <div><span>Твои бизнесы</span><b>{Math.min(3, (app.myBizs || []).length)} / 3</b></div>
           <i><span style={{ width: (Math.min(100, (app.myBizs || []).length / 3 * 100) + '%') }} /></i>
