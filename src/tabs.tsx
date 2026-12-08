@@ -2061,6 +2061,59 @@ export const AdminTab = ({ app }: { app: any }) => {
           {!logsLoading && logs.map(log => <LogEntry key={log.id} log={log} />)}
         </div>
       )}
+      {app.adminTab === 'growth' && (
+        <div style={{ display: 'grid', gap: 10 }}>
+          <div style={{ ...S.card, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: 12, textAlign: 'left' }}>
+            <div><b>Воронка и активность</b><div style={{ color: '#6b5f45', fontSize: 11, marginTop: 3 }}>Активность, выручка и задания · возвраты по когортам за 60 дней</div></div>
+            <Btn variant="secondary" onClick={() => void loadGrowthFunnel()} disabled={growthLoading || (!growthFunnel && !growthError)} style={{ width: 'auto', padding: '7px 10px', fontSize: 11 }}><RefreshCw size={14} /></Btn>
+          </div>
+          {growthLoading && <p style={{ color: '#6b5f45', textAlign: 'center' }}>Загружаю статистику…</p>}
+          {!growthLoading && !growthFunnel && !growthError && <p style={{ color: '#6b5f45', textAlign: 'center' }}>Загружаю статистику…</p>}
+          {growthError && <p style={{ color: '#c0453a', textAlign: 'center' }}>{growthError}</p>}
+          {!growthLoading && growthFunnel && (() => {
+            const activity = growthFunnel.activity || { dau: 0, mau: 0, dau_mau_pct: 0 };
+            const money = growthFunnel.monetization || { payers_30d: 0, payer_pct_30d: 0, revenue_total_stars: 0, revenue_30d_stars: 0, arpu_30d_stars: 0 };
+            const quests = growthFunnel.quests;
+            const statCard = (title: string, value: string, note?: string) => <div key={title} style={{ ...S.card, padding: 11, textAlign: 'left', minWidth: 0 }}><div style={{ color: '#8a7f91', fontSize: 10 }}>{title}</div><b style={{ display: 'block', marginTop: 5, fontSize: 16, overflowWrap: 'anywhere' }}>{value}</b>{note && <small style={{ display: 'block', color: '#8a7f91', marginTop: 3 }}>{note}</small>}</div>;
+            const questCard = (title: string, data?: GrowthQuestMetrics) => {
+              const row = data || { assigned_tasks: 0, started_tasks: 0, completed_tasks: 0, assigned_players: 0, started_players: 0, completed_players: 0 };
+              return <div key={title} style={{ ...S.card, padding: 12, textAlign: 'left' }}><b>{title}</b><div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7, marginTop: 8, color: '#8a7f91', fontSize: 11 }}><span>Начали: <b style={{ color: '#292033' }}>{row.started_players} игроков · {row.started_tasks} заданий</b></span><span>Завершили: <b style={{ color: '#292033' }}>{row.completed_players} игроков · {row.completed_tasks} заданий</b></span></div><small style={{ display: 'block', color: '#8a7f91', marginTop: 6 }}>Назначено за 30 дней: {row.assigned_tasks} заданий · {row.assigned_players} игроков</small></div>;
+            };
+            return <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+                {statCard('DAU · сегодня', activity.dau.toLocaleString('ru-RU'))}
+                {statCard('MAU · 30 дней', activity.mau.toLocaleString('ru-RU'))}
+                {statCard('DAU / MAU', `${activity.dau_mau_pct}%`, 'Доля месячной аудитории за сегодня')}
+                {statCard('Донатили за 30 дней', `${money.payer_pct_30d}%`, `${money.payers_30d} игроков`) }
+                {statCard('Выручка всего', `${money.revenue_total_stars.toLocaleString('ru-RU')} ⭐`, 'Оплаченные Telegram Stars')}
+                {statCard('Выручка за 30 дней', `${money.revenue_30d_stars.toLocaleString('ru-RU')} ⭐`)}
+                {statCard('ARPU · 30 дней', `${money.arpu_30d_stars.toLocaleString('ru-RU')} ⭐`, 'Выручка за 30 дней / MAU')}
+              </div>
+              {questCard('Ежедневные задания · 30 дней', quests?.daily)}
+              {questCard('Задания сезонного пропуска · 30 дней', quests?.season)}
+            </>;
+          })()}
+          {!growthLoading && growthFunnel && (growthFunnel.sources || []).length === 0 && <p style={{ color: '#6b5f45', textAlign: 'center' }}>Пока нет регистраций за этот период.</p>}
+          {!growthLoading && (growthFunnel?.sources || []).map((row: GrowthFunnelSource) => {
+            const rate = (value: number, total: number) => total ? `${Math.round(value * 100 / total)}%` : '—';
+            const source = String(row.source || 'untracked');
+            const label = source === 'untracked' ? 'Без метки' : source === 'referral' ? 'Приглашения' : source === 'family_invite' ? 'Приглашения в семью' : source.replace(/^src_/, '').replace(/_/g, ' ').toUpperCase();
+            return <div key={source} style={{ ...S.card, padding: 12, textAlign: 'left' }}>
+              <b style={{ display: 'block', marginBottom: 8 }}>{label} · когорта 60 дней</b>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, fontSize: 12, color: '#6b5f45' }}>
+                <span>Регистрации <b style={{ color: '#292033' }}>{row.registrations}</b></span>
+                <span>Работали после запуска <b style={{ color: '#292033' }}>{row.first_work} · {rate(row.first_work, row.registrations)}</b></span>
+                <span>Вернулись D1 <b style={{ color: '#292033' }}>{row.returned_d1}/{row.eligible_d1} · {rate(row.returned_d1, row.eligible_d1)}</b></span>
+                <span>Вернулись D7 <b style={{ color: '#292033' }}>{row.returned_d7}/{row.eligible_d7} · {rate(row.returned_d7, row.eligible_d7)}</b></span>
+                <span>Вернулись D30 <b style={{ color: '#292033' }}>{row.returned_d30}/{row.eligible_d30} · {rate(row.returned_d30, row.eligible_d30)}</b></span>
+                <span>Покупатели <b style={{ color: '#292033' }}>{row.payers} · {rate(row.payers, row.registrations)}</b></span>
+              </div>
+            </div>;
+          })}
+          <div style={{ color: '#8a7f91', fontSize: 10, lineHeight: 1.4 }}>DAU/MAU считаются по дням активности в Москве. D1, D7 и D30 — возврат в соответствующий календарный день; в знаменатель входят только игроки, у которых этот день уже наступил. Донат — доля месячной аудитории с оплатой за последние 30 дней. ARPU и выручка указаны в Telegram Stars. Задание считается начатым при прогрессе больше нуля, завершённым — при достижении цели. Обновляется при открытии вкладки.</div>
+        </div>
+      )}
+
     </div>
   );
 };
