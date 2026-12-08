@@ -68,7 +68,7 @@ class TabErrorBoundary extends Component<{ tab: string; children: ReactNode }, {
 const VerificationScreen = ({ title, description, error, onRetry }: { title: string; description: string; error?: string; onRetry?: () => void }) => (
   <main className={`access-screen${error ? ' has-error' : ''}`} role={error ? 'alert' : 'status'} aria-live="polite">
     <div className="access-card">
-      <div className="access-brand">Ж</div>
+      
       <div className={`access-emblem${error ? ' is-error' : ''}`}>
         {error ? <ShieldAlert size={27} /> : <LoaderCircle size={27} className="access-spinner" />}
       </div>

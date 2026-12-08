@@ -623,7 +623,7 @@ body[data-ui-theme="dark"] .more-menu-heading { color: #aeb6af; }
   box-shadow: 0 18px 55px rgba(55, 44, 24, .2);
   text-align: center;
 }
-.access-brand { color: #ffad38; font: 900 19px 'Russo One', sans-serif; letter-spacing: 1.5px; }
+
 .access-emblem { display: grid; width: 62px; height: 62px; place-items: center; margin: 17px 0 15px; border: 1px solid rgba(255, 173, 56, .2); border-radius: 20px; background: rgba(255, 173, 56, .1); color: #ffad38; }
 .access-emblem.is-error { border-color: rgba(192, 69, 58, .24); background: rgba(192, 69, 58, .1); color: #b73d34; }
 .access-spinner { animation: access-spin 1s linear infinite; }
