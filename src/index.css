@@ -199,6 +199,15 @@ body[data-ui-theme="dark"] .settings-row,
 .settings-row span, .settings-row b { display: inline-flex; align-items: center; gap: 8px; }
 body[data-ui-theme="dark"] .settings-row,
 body[data-ui-theme="dark"] .settings-list .settings-row { color: #eceeea; border-color: rgba(220, 230, 222, .18); }
+.settings-volume-row {
+  display: grid; gap: 9px; width: 100%; padding: 13px;
+  border: 1px solid rgba(201, 173, 224, .2); border-radius: 12px;
+  background: rgba(36, 24, 50, .72); color: #f3eef8; text-align: left;
+}
+.settings-volume-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.settings-volume-head > span { display: inline-flex; align-items: center; gap: 8px; }
+.settings-volume-row input[type="range"] { width: 100%; margin: 0; accent-color: #ff8b1f; cursor: pointer; }
+.settings-volume-row small { color: #bcb3c7; font-size: 11px; }
 .maintenance-testing-banner {
   position: fixed; z-index: 1000; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   width: min(calc(100% - 20px), 620px); display: flex; align-items: center; justify-content: space-between; gap: 12px;

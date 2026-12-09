@@ -1,5 +1,17 @@
 let audioContext: AudioContext | null = null;
 
+export function getSharedAudioContext() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const AudioContextConstructor = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioContextConstructor) return null;
+    audioContext ??= new AudioContextConstructor();
+    return audioContext;
+  } catch {
+    return null;
+  }
+}
+
 export type UiSound = 'tap' | 'success' | 'error' | 'reward' | 'casinoBet' | 'casinoSpin' | 'casinoWin' | 'casinoLose'
   | 'mine' | 'woodcut' | 'fishing' | 'harvest' | 'delivery' | 'taxi';
 
@@ -87,15 +99,14 @@ export function playUiSound(kind: UiSound | boolean = 'success') {
 
   const sound = typeof kind === 'boolean' ? (kind ? 'error' : 'success') : kind;
   try {
-    const AudioContextConstructor = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextConstructor) return;
-    audioContext ??= new AudioContextConstructor();
-    if (audioContext.state === 'suspended') void audioContext.resume();
+    const context = getSharedAudioContext();
+    if (!context) return;
+    if (context.state === 'suspended') void context.resume();
 
-    const now = audioContext.currentTime;
+    const now = context.currentTime;
     for (const note of SOUND_NOTES[sound]) {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
       const start = now + note.delay;
       oscillator.type = note.wave || 'sine';
       oscillator.frequency.setValueAtTime(note.frequency, start);
@@ -103,7 +114,7 @@ export function playUiSound(kind: UiSound | boolean = 'success') {
       gain.gain.exponentialRampToValueAtTime(note.volume, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + note.duration);
       oscillator.connect(gain);
-      gain.connect(audioContext.destination);
+      gain.connect(context.destination);
       oscillator.start(start);
       oscillator.stop(start + note.duration + 0.01);
     }

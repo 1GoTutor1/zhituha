@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Coins, UserPlus, Briefcase, Coffee, Users, Smartphone, Phone, Car, Building, Store, Hammer, ChevronRight, Gift, Wrench, Search, ShieldAlert, Ban, Trash2, ArrowLeft, X, Backpack, Bug, AlertTriangle, Wallet, ScrollText, RefreshCw, Trophy, Palette, Settings, Volume2, VolumeX, Vibrate, Pickaxe, TreePine, Fish, Sprout, PackageCheck, CarFront, Crown, Ticket, LockKeyhole, Check, Medal, Sparkles, BookOpen } from 'lucide-react';
+import { Coins, UserPlus, Briefcase, Coffee, Users, Smartphone, Phone, Car, Building, Store, Hammer, ChevronRight, Gift, Wrench, Search, ShieldAlert, Ban, Trash2, ArrowLeft, X, Backpack, Bug, AlertTriangle, Wallet, ScrollText, RefreshCw, Trophy, Palette, Settings, Volume2, VolumeX, Music2, Vibrate, Pickaxe, TreePine, Fish, Sprout, PackageCheck, CarFront, Crown, Ticket, LockKeyhole, Check, Medal, Sparkles, BookOpen } from 'lucide-react';
 import { 
   getAvatar, BUILDING_PRICE,
   TAXI_REPAIR_LADA, TAXI_REPAIR_TOYOTA, DAILY_REWARDS, S, getDayModifier,
@@ -329,6 +329,11 @@ export const AppModals = ({ app }: { app: any }) => (
         <button type="button" role="switch" aria-checked={app.soundEnabled} onClick={() => app.changeSoundEnabled(!app.soundEnabled)} className="settings-row">
           <span><Volume2 size={19} /> Звуковые эффекты</span><b>{app.soundEnabled ? 'Вкл.' : 'Выкл.'} {app.soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}</b>
         </button>
+        <label className="settings-volume-row">
+          <span className="settings-volume-head"><span><Music2 size={19} /> Фоновая музыка</span><b>{app.musicVolume}%</b></span>
+          <input aria-label="Громкость фоновой музыки" type="range" min={0} max={100} step={1} value={app.musicVolume} onChange={event => app.changeMusicVolume(Number(event.target.value))} />
+          <small>{app.musicVolume === 0 ? 'Музыка выключена' : '0 — выключена · 100 — максимум'}</small>
+        </label>
         <button type="button" role="switch" aria-checked={app.vibrationEnabled} onClick={() => app.changeVibrationEnabled(!app.vibrationEnabled)} className="settings-row">
           <span><Vibrate size={19} /> Вибрация</span><b>{app.vibrationEnabled ? 'Вкл.' : 'Выкл.'}</b>
         </button>
