@@ -966,12 +966,6 @@ export default function App() {
     if (!error && data && !data.error) setDailyMissions(data.missions || []);
   };
 
-  // Обновляем полосу сразу после подтверждённого сервером действия.
-  const advanceMissionProgress = (missionId: string, amount = 1) => {
-    setDailyMissions(current => current.map(mission => mission.id === missionId
-      ? { ...mission, progress: Math.min(Number(mission.target), Number(mission.progress) + amount) }
-      : mission));
-  };
 
   const loadBusinessCatalog = async () => {
     const { data, error } = await supabase.rpc('business_catalog_rpc', { p_player_id: pid });
@@ -1601,7 +1595,7 @@ export default function App() {
       }));
     }
     window.dispatchEvent(new CustomEvent('zhituha:work-reward', { detail: Number(data.work_pay) }));
-    advanceMissionProgress('work_5');
+    await refreshDailyMissions();
     hapticFeedback('medium');
     // The action and mission progress commit together; update the visible count immediately.
     if (onboardStep === 0) { if (tutorialWorkClicks >= 2) { setTutorialWorkClicks(0); await advanceTutorial(1); } else setTutorialWorkClicks(c => c + 1); }
@@ -1717,11 +1711,10 @@ export default function App() {
       window.clearTimeout(professionFinishRetry.current);
       professionFinishRetry.current = null;
     }
-    advanceMissionProgress('profession_1');
-    advanceMissionProgress('work_5');
     if (data.money != null) setMoney(Number(data.money));
     await Promise.all([
       refreshProfessionState(),
+      refreshDailyMissions(),
       career.profession === 'taxi' ? refreshTaxiFleetState() : Promise.resolve(null),
     ]);
     if (data.pending_reward) {
@@ -1772,8 +1765,7 @@ export default function App() {
     if (error) throw error;
     if (data?.error) throw new Error(data.error);
     setMoney(Number(data.money));
-    advanceMissionProgress('sell_1');
-    await refreshProfessionState();
+    await Promise.all([refreshProfessionState(), refreshDailyMissions()]);
     showMsg(`Продано за ${Number(data.proceeds).toLocaleString('ru-RU')} ₽`, false, 'reward');
   });
 
